@@ -5,7 +5,7 @@ Read BRIEF.md, docs/case/CASE_PROTOCOL.md, TODO.md and relevant FEATURES.md entr
 
 ## Start and boundaries
 
-- Participant setup: Node.js 24, npm ci, npm run dev (http://127.0.0.1:3001).
+- Participant setup: Node.js 26, npm ci, npm run dev (http://127.0.0.1:3001).
 - Role selection is a simulation, not security.
 - Share plain Zod schemas between forms and domain operations.
 - Preserve human editing and approval. Use synthetic data only.
@@ -33,7 +33,7 @@ Run `npm run design-system:dev` for the reference catalog/listing/offer (port 89
 ## Standards
 
 - Code, comments and authored engineering documentation are English; end-user UI and canonical AIPH source wording are Polish.
-- Use npm, Node.js 24 and package-lock.json. No second package manager.
+- Use npm, Node.js 26 and package-lock.json. No second package manager.
 - Features belong in src/features; src/components/ui contains shared Base UI primitives.
 - For UI changes follow GUI.md and docs/design-system/README.md; use the accepted Poster People design system with the existing Base UI components and render composition API. Do not restore the removed theme guides or require global design skills.
 - Use React Router hash routes.

@@ -2,7 +2,7 @@
 
 ## Start
 
-Use the prepared baseline package and Node.js 24 with npm.
+Use the prepared baseline package and Node.js 26 with npm.
 
 ```sh
 npm ci
@@ -26,6 +26,12 @@ Karolina and Tomasz see their respective companies in the interface; this is rol
 Changes survive reload in this browser. Settings can export a JSON file, import a scenario or reset to fixtures. Import/reset asks before replacing state. If a save is incompatible, download the original before resetting. Storage failure is shown explicitly; export before closing the tab. Use one editing tab at a time.
 
 A URL shares the interface, not your local changes. To transfer a scenario, share the exported file and import it in the other browser. Exports include all personas, applications and notes; never enter real personal data.
+
+## Report a problem
+
+Post on the course channel with a screenshot, the page address and what you clicked. If the problem involves your data, attach the file from Settings → "Eksportuj dane" (it contains only synthetic scenario data). The prototype does not collect errors automatically. If the hosted version does not load, run it locally (see Start) until the instructor confirms it is back.
+
+Work in one tab at a time: two open tabs can overwrite each other's changes without a warning.
 
 ## Static build
 

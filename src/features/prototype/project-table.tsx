@@ -197,7 +197,7 @@ export function ProjectTable({
                   </th>
                   {!cells && (
                     <td colSpan={areas.length} className="project-table-no-card">
-                      Brak karty projektów – zgłoszenie wysłane przed jej wprowadzeniem.
+                      Brak karty projektów w tym zgłoszeniu.
                     </td>
                   )}
                   {cells?.map((entry, index) => {
