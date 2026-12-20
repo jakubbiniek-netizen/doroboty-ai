@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
 import { nextStages, stageLabels, type Application } from "./model";
+import { ProjectCard } from "./project-card";
 import { usePrototype } from "./store";
 
 export function RecruitingApplication({ application }: { application: Application }) {
@@ -12,6 +13,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
   const statusRef = useRef<HTMLSpanElement>(null);
   const pendingFocus = useRef(false);
   const company = state.companies.find((item) => item.id === application.companyId);
+  const areas = state.jobs.find((item) => item.id === application.jobId)?.experienceAreas ?? [];
   const availableStages = nextStages[application.stage];
 
   useLayoutEffect(() => {
@@ -29,6 +31,15 @@ export function RecruitingApplication({ application }: { application: Applicatio
         audience="employer"
         history={application.events}
         statusRef={statusRef}
+        projectCard={
+          application.projectCard ? (
+            <ProjectCard
+              areas={areas}
+              entries={application.projectCard}
+              interviewQuestion={application.interviewQuestion}
+            />
+          ) : undefined
+        }
         footer={
           availableStages.length > 0 ? (
             <>

@@ -142,6 +142,21 @@ export function comparisonUnavailableReason(job?: { experienceAreas?: unknown[] 
   if (!job.experienceAreas?.length) return "Ta oferta nie ma obszarów doświadczenia.";
   return null;
 }
+/**
+ * Rows of "Porównanie kandydatów": every application of the job, in order. `cells` follows the job's
+ * areas (undefined where an entry is missing) and is null for applications sent before project cards.
+ */
+export function comparisonRows<A extends { projectCard?: ProjectCardEntry[] }>(
+  areas: { id: string }[],
+  applications: A[],
+) {
+  return applications.map((application) => ({
+    application,
+    cells: application.projectCard
+      ? areas.map((area) => application.projectCard!.find((x) => x.areaId === area.id))
+      : null,
+  }));
+}
 /** Kandydaci link for one job: straight to the comparison when the job has experience areas. */
 export function candidatesHref(job: { id: string; experienceAreas?: unknown[] }) {
   const base = `/app/kandydaci?oferta=${job.id}`;

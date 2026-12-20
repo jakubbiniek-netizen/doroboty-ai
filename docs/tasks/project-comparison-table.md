@@ -41,6 +41,15 @@ Persistence: new fields are optional, so existing v1 saves still load. Saved sta
 - Under each name in the table is the existing MatchScore. The component has a single 13px size, so that is the smallest variant. No new score badge was added.
 - Stage segments, selection, invitations with per-person reasons and "Zobacz zgłoszenie →" are unchanged.
 
+## Follow-up: areas for every job, small comparisons, project card in detail
+
+- "AI Product Manager" and "AI Operations Specialist" got three experience areas derived from their descriptions, and each description now ends with "### Trzy obszary doświadczenia" plus the same closing sentence as "Wyszukiwarka dokumentów":
+  - AI Product Manager: `discovery`, `pilot`, `rekomendacja`.
+  - AI Operations Specialist: `proces`, `automatyzacja`, `wdrozenie`.
+- The comparison now lists every application in the segment (`comparisonRows`), so it works with 1 candidate or 0 ("Brak zgłoszeń do tej oferty."). Marek Nowak has no project card: his row has the name, stage, MatchScore and link, plus one full-width "Brak karty projektów – zgłoszenie wysłane przed jej wprowadzeniem." No data was invented for him. His checkbox follows `nextStages` (submitted, so none until reviewed).
+- The employer detail shows "Karta projektów" in the "Odpowiedź" tab instead of the raw text when a card exists. The candidate's view keeps the raw text, because tags, gaps and the interview question are employer-side.
+- Existing browser saves keep the old jobs (without areas) until "Resetuj scenariusz" in Settings.
+
 ## Validation
 
 See the final report of this task for the checks that actually ran.

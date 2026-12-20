@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   candidatesHref,
+  comparisonRows,
   comparisonUnavailableReason,
   initialState,
   inStageGroup,
@@ -231,6 +232,58 @@ describe("coherent browser scenario", () => {
       "Ta oferta nie ma obszarów doświadczenia.",
     );
     expect(comparisonUnavailableReason(withAreas)).toBeNull();
+  });
+  it("gives every BrightLabs job three experience areas listed in its description", () => {
+    const s = initialState();
+    const brightLabs = s.jobs.filter((x) => x.companyId === s.jobs[0].companyId);
+    expect(brightLabs).toHaveLength(3);
+    for (const job of brightLabs) {
+      expect(job.experienceAreas).toHaveLength(3);
+      expect(comparisonUnavailableReason(job)).toBeNull();
+      expect(job.description).toContain("### Trzy obszary doświadczenia");
+      for (const area of job.experienceAreas!) expect(job.description).toContain(area.label);
+    }
+  });
+  it("compares a single candidate without a project card as one row with no cells", () => {
+    const s = initialState();
+    const job = s.jobs.find((x) => x.title === "AI Product Manager")!;
+    const applications = s.applications.filter((x) => x.jobId === job.id);
+    expect(applications.map((x) => x.candidateName)).toEqual(["Marek Nowak"]);
+    const rows = comparisonRows(job.experienceAreas!, applications);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].application.id).toBe("application-example");
+    expect(rows[0].cells).toBeNull();
+    expect(comparisonRows(job.experienceAreas!, [])).toEqual([]);
+  });
+  it("orders project card cells by the job's areas", () => {
+    const s = initialState();
+    const job = s.jobs.find((x) => x.slug === "wyszukiwarka-dokumentow")!;
+    const withCards = s.applications.filter((x) => x.jobId === job.id);
+    for (const row of comparisonRows(job.experienceAreas!, withCards))
+      expect(row.cells!.map((cell) => cell?.areaId)).toEqual(
+        job.experienceAreas!.map((area) => area.id),
+      );
+  });
+  it("invites an application without a project card once nextStages allows it", () => {
+    const s = as(initialState(), "employer-brightlabs");
+    const later = "2026-12-15T10:00:00.000Z";
+    const batch = {
+      type: "stage_many" as const,
+      stage: "interview_invited" as const,
+      items: [{ applicationId: "application-example", note: "Dobre discovery." }],
+    };
+    // Submitted cannot skip review; after review the same batch succeeds.
+    expect(() => transition(s, batch, later)).toThrow("nie jest dostępna");
+    const reviewed = transition(
+      s,
+      { type: "stage", applicationId: "application-example", stage: "reviewed", note: "" },
+      later,
+    );
+    const invited = transition(reviewed, batch, later);
+    const marek = invited.applications.find((x) => x.id === "application-example")!;
+    expect(marek.projectCard).toBeUndefined();
+    expect(marek.stage).toBe("interview_invited");
+    expect(marek.events.at(-1)?.note).toBe("Dobre discovery.");
   });
   it("links Moje oferty straight to the comparison only for jobs with experience areas", () => {
     const jobs = initialState().jobs;

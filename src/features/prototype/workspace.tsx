@@ -573,6 +573,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         <ProjectTable
           job={job}
           applications={scoped.filter((x) => inStageGroup(x.stage, group))}
+          totalCount={scoped.length}
           groupLabel={stageGroupLabels[group]}
         />
       ) : (

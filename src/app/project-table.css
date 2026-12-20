@@ -159,6 +159,60 @@
 .project-table-summary {
   margin-top: var(--gui-space-xxs);
 }
+/* ProjectCard in the application detail: same tag, gap, NDA and question recipes as the table. */
+.project-card {
+  display: grid;
+  gap: var(--gui-space-m);
+}
+.project-card-area {
+  display: grid;
+  gap: var(--gui-space-xs);
+  padding-top: var(--gui-space-s);
+  border-top: 1px solid var(--gui-neutral-3);
+}
+.project-card-area h4 {
+  margin: 0;
+  font-weight: 600;
+}
+.project-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gui-space-xs) var(--gui-space-s);
+  margin: 0;
+}
+.project-card-nda {
+  gap: var(--gui-space-xxs);
+  font-size: 14px;
+}
+.project-card-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--gui-space-xxs) var(--gui-space-s);
+  margin: 0;
+}
+.project-card-fields dt {
+  font-weight: 600;
+}
+.project-card-fields dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .project-card-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-card-fields dd {
+    margin-bottom: var(--gui-space-xxs);
+  }
+}
+.project-card .project-table-gap {
+  justify-self: start;
+}
+/* One full-width line instead of area cells: honest absence, muted, no invented data. */
+.project-table-no-card {
+  color: var(--gui-text-muted-accessible);
+  font-style: italic;
+}
 .project-table-gap {
   display: inline-block;
   margin-top: var(--gui-space-xxs);

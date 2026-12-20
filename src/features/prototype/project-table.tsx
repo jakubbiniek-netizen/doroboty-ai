@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { nextStages, stageLabels, type Application, type State } from "./model";
+import { comparisonRows, nextStages, stageLabels, type Application, type State } from "./model";
 import { usePrototype } from "./store";
 import { SpecificityTag } from "./specificity-tag";
 
@@ -32,10 +32,14 @@ const firstName = (name: string) => name.split(" ")[0];
 export function ProjectTable({
   job,
   applications,
+  totalCount,
   groupLabel,
 }: {
   job: Job;
+  /** Applications of the active stage segment. */
   applications: Application[];
+  /** All applications to the job, in every stage; 0 shows "Brak zgłoszeń do tej oferty." */
+  totalCount: number;
   /** Name of the active stage segment, used in the empty state. */
   groupLabel: string;
 }) {
@@ -53,9 +57,10 @@ export function ProjectTable({
   const finalFocus = useRef<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const fields = useRef<Record<string, HTMLTextAreaElement | null>>({});
-  const rows = applications.filter((a) => a.projectCard);
+  // Every application is a row; ones sent before project cards existed have no cells.
+  const table = comparisonRows(areas, applications);
   const canInvite = (a: Application) => nextStages[a.stage].includes(INVITE_STAGE);
-  const chosen = rows.filter((a) => selected.includes(a.id) && canInvite(a));
+  const chosen = applications.filter((a) => selected.includes(a.id) && canInvite(a));
 
   function invite() {
     const empty = chosen.filter((a) => !reasons[a.id]?.trim()).map((a) => a.id);
@@ -132,15 +137,17 @@ export function ProjectTable({
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && (
+            {table.length === 0 && (
               <tr>
                 <td colSpan={areas.length + 2} className="project-table-empty">
-                  Brak zgłoszeń w „{groupLabel}”.
+                  {totalCount === 0
+                    ? "Brak zgłoszeń do tej oferty."
+                    : `Brak zgłoszeń w „${groupLabel}”.`}
                 </td>
               </tr>
             )}
-            {rows.map((a) => {
-              const nda = a.projectCard!.some((entry) => entry.nda);
+            {table.map(({ application: a, cells }) => {
+              const nda = a.projectCard?.some((entry) => entry.nda) ?? false;
               const eligible = canInvite(a);
               return (
                 <tr key={a.id} data-selected={selected.includes(a.id) || undefined}>
@@ -188,8 +195,13 @@ export function ProjectTable({
                       </span>
                     )}
                   </th>
-                  {areas.map((area) => {
-                    const entry = a.projectCard!.find((x) => x.areaId === area.id);
+                  {!cells && (
+                    <td colSpan={areas.length} className="project-table-no-card">
+                      Brak karty projektów – zgłoszenie wysłane przed jej wprowadzeniem.
+                    </td>
+                  )}
+                  {cells?.map((entry, index) => {
+                    const area = areas[index];
                     if (!entry) return <td key={area.id}>–</td>;
                     return (
                       <td key={area.id}>
