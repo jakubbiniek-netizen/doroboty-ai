@@ -3,18 +3,27 @@
  * Surface follows the prototype-panel recipe: card background, r24 (--gui-radius-m)
  * and the existing edge contour. Specificity tags are descriptive text, not scores.
  */
-.candidates-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--gui-space-xs) var(--gui-space-m);
+/* Kandydaci controls: job select, view switch with its description, stage segments. */
+.candidates-job {
+  max-width: 420px;
+  margin-bottom: var(--gui-space-m);
 }
 .view-switch {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gui-space-xs);
   margin-bottom: var(--gui-space-m);
+}
+.view-switch-block {
+  margin-bottom: var(--gui-space-m);
+}
+.view-switch-block .view-switch {
+  margin-bottom: var(--gui-space-xs);
+}
+.view-switch-block p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gui-text-muted-accessible);
 }
 .project-table-section {
   display: grid;

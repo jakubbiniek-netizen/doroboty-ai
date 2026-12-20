@@ -1,4 +1,4 @@
-# Project comparison table ("Tabela projektów")
+# Project comparison table ("Porównanie projektów", formerly "Tabela projektów")
 
 ## Intent and acceptance
 
@@ -25,6 +25,13 @@ Persistence: new fields are optional, so existing v1 saves still load. Saved sta
 - With a job selected, both views get stage segments Do decyzji / W procesie / Zakończone / Wszyscy with counts, defaulting to Do decyzji. The state is in `&etap=`. Withdrawn is listed only under Wszyscy, because the requested groups do not name it.
 - The invite dialog has one required "Dlaczego [imię]?" field per person. `stage_many` now takes `items: { applicationId, note }[]`, rejects any blank note and remains all-or-nothing.
 - Under the name is a "Zobacz zgłoszenie →" link (Button `link` variant). The row has a hover highlight but is not a click target.
+
+## Follow-up: labels and job select
+
+- The views are named "Lista zgłoszeń" and "Porównanie projektów". A line under the switch describes the active view. The table caption is "Porównanie projektów: [oferta]".
+- "Kandydaci" has an "Oferta" select (kit `FormSelect`) with "Wszystkie oferty" plus the company's jobs, stored in `oferta`. The default is all jobs and the list. The pink selected-job notice is gone, so the job is named only once.
+- The view switch is always visible. The comparison is disabled with a visible hint for all jobs or a job without experience areas. Stage segments now work for all jobs too, still defaulting to "Do decyzji".
+- `stageGroupCounts` and `comparisonUnavailableReason` live in the model and have unit tests.
 
 ## Validation
 

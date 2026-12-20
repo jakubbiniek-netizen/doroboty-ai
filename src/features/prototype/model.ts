@@ -128,6 +128,20 @@ export const stageGroupStages: Record<Exclude<StageGroup, "all">, Stage[]> = {
 export function inStageGroup(stage: Stage, group: StageGroup) {
   return group === "all" || stageGroupStages[group].includes(stage);
 }
+export function stageGroupCounts(applications: { stage: Stage }[]) {
+  return Object.fromEntries(
+    stageGroups.map((group) => [
+      group,
+      applications.filter((x) => inStageGroup(x.stage, group)).length,
+    ]),
+  ) as Record<StageGroup, number>;
+}
+/** Why "Porównanie projektów" is unavailable for the chosen job, or null when it is available. */
+export function comparisonUnavailableReason(job?: { experienceAreas?: unknown[] }) {
+  if (!job) return "Wybierz ofertę, aby porównać projekty kandydatów";
+  if (!job.experienceAreas?.length) return "Ta oferta nie ma obszarów doświadczenia";
+  return null;
+}
 export const nextStages: Record<Stage, Stage[]> = {
   submitted: ["reviewed", "rejected"],
   reviewed: ["interview_invited", "rejected"],

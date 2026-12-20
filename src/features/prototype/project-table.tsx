@@ -116,7 +116,7 @@ export function ProjectTable({
       </div>
       <div className="project-table-scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
         <table className="project-table">
-          <caption id={captionId}>Tabela projektów: {job.title}</caption>
+          <caption id={captionId}>Porównanie projektów: {job.title}</caption>
           <thead>
             <tr>
               <th scope="col" className="project-table-select">

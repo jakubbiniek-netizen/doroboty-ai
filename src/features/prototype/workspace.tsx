@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormSelect } from "@/components/ui/form-select";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
@@ -15,7 +16,9 @@ import {
   publishedJobs,
   stageLabels,
   MIN_APPLICATION_ANSWER_LENGTH,
+  comparisonUnavailableReason,
   inStageGroup,
+  stageGroupCounts,
   stageGroups,
   type Application,
   type StageGroup,
@@ -441,18 +444,21 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const job = jobId
     ? state.jobs.find((x) => x.id === jobId && x.companyId === person.companyId)
     : undefined;
-  const tableAvailable = Boolean(job?.experienceAreas);
-  const view = tableAvailable && params.get("widok") === "tabela" ? "table" : "cards";
-  const group: StageGroup = job
+  const companyJobs = employer ? state.jobs.filter((x) => x.companyId === person.companyId) : [];
+  const unavailableReason = comparisonUnavailableReason(job);
+  const view = !unavailableReason && params.get("widok") === "tabela" ? "table" : "cards";
+  const group: StageGroup = employer
     ? (stageGroups.find((x) => stageGroupParams[x] === params.get("etap")) ?? "decision")
     : "all";
-  const jobApplications = job
-    ? state.applications.filter((x) => x.jobId === job.id && x.companyId === person.companyId)
-    : [];
-  const applications = state.applications.filter(
+  // Applications in scope for the chosen job (or all company jobs), before the stage and search filters.
+  const scoped = state.applications.filter((x) =>
+    employer
+      ? x.companyId === person.companyId && (!jobId || x.jobId === jobId)
+      : x.candidateId === person.id,
+  );
+  const counts = stageGroupCounts(scoped);
+  const applications = scoped.filter(
     (x) =>
-      (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
-      (!jobId || x.jobId === jobId) &&
       inStageGroup(x.stage, group) &&
       `${x.candidateName} ${x.jobTitle}`
         .toLocaleLowerCase("pl")
@@ -484,57 +490,78 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
-      {job && (
-        <div className="prototype-notice candidates-filter">
-          <p>
-            Zgłoszenia do oferty: <strong>{job.title}</strong>
-          </p>
-          <Link className="text-[var(--gui-link)] underline underline-offset-4" to="/app/kandydaci">
-            Pokaż wszystkich kandydatów
-          </Link>
-        </div>
-      )}
-      {tableAvailable && (
-        <div className="view-switch" role="group" aria-label="Widok zgłoszeń">
-          {(
-            [
-              ["cards", "Karty"],
-              ["table", "Tabela projektów"],
-            ] as const
-          ).map(([value, label]) => (
-            <Button
-              key={value}
-              size="sm"
-              variant={view === value ? "default" : "outline"}
-              aria-pressed={view === value}
-              onClick={() => setParam("widok", value === "table" ? "tabela" : null)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      )}
-      {job && (
-        <div className="view-switch" role="group" aria-label="Etap zgłoszeń">
-          {stageGroups.map((value) => (
-            <Button
-              key={value}
-              size="sm"
-              variant={group === value ? "default" : "outline"}
-              aria-pressed={group === value}
-              onClick={() =>
-                setParam("etap", value === "decision" ? null : stageGroupParams[value])
-              }
-            >
-              {`${stageGroupLabels[value]} (${jobApplications.filter((x) => inStageGroup(x.stage, value)).length})`}
-            </Button>
-          ))}
-        </div>
+      {employer && (
+        <>
+          <div className="candidates-job">
+            <Field label="Oferta">
+              <FormSelect
+                ariaLabel="Oferta"
+                value={jobId ?? ""}
+                options={[
+                  { value: "", label: "Wszystkie oferty" },
+                  ...companyJobs.map((x) => ({ value: x.id, label: x.title })),
+                ]}
+                onValueChange={(value) => {
+                  const updated = new URLSearchParams(params);
+                  if (value) updated.set("oferta", value);
+                  else updated.delete("oferta");
+                  // The comparison needs a job with experience areas; otherwise fall back to the list.
+                  const next = companyJobs.find((x) => x.id === value);
+                  if (comparisonUnavailableReason(next)) updated.delete("widok");
+                  setParams(updated, { replace: true });
+                }}
+              />
+            </Field>
+          </div>
+          <div className="view-switch-block">
+            <div className="view-switch" role="group" aria-label="Widok zgłoszeń">
+              <Button
+                size="sm"
+                variant={view === "cards" ? "default" : "outline"}
+                aria-pressed={view === "cards"}
+                onClick={() => setParam("widok", null)}
+              >
+                Lista zgłoszeń
+              </Button>
+              <Button
+                size="sm"
+                variant={view === "table" ? "default" : "outline"}
+                aria-pressed={view === "table"}
+                disabled={Boolean(unavailableReason)}
+                aria-describedby={unavailableReason ? "comparison-hint" : undefined}
+                onClick={() => setParam("widok", "tabela")}
+              >
+                Porównanie projektów
+              </Button>
+            </div>
+            <p>
+              {view === "table"
+                ? "Co kandydat zrobił sam w 3 obszarach z ogłoszenia."
+                : "Podsumowanie zgłoszenia i Match Score."}
+            </p>
+            {unavailableReason && <p id="comparison-hint">{unavailableReason}.</p>}
+          </div>
+          <div className="view-switch" role="group" aria-label="Etap zgłoszeń">
+            {stageGroups.map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={group === value ? "default" : "outline"}
+                aria-pressed={group === value}
+                onClick={() =>
+                  setParam("etap", value === "decision" ? null : stageGroupParams[value])
+                }
+              >
+                {`${stageGroupLabels[value]} (${counts[value]})`}
+              </Button>
+            ))}
+          </div>
+        </>
       )}
       {view === "table" && job ? (
         <ProjectTable
           job={job}
-          applications={jobApplications.filter((x) => inStageGroup(x.stage, group))}
+          applications={scoped.filter((x) => inStageGroup(x.stage, group))}
           groupLabel={stageGroupLabels[group]}
         />
       ) : (

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { initialState, inStageGroup, transition, stateSchema, type State } from "./model";
+import {
+  comparisonUnavailableReason,
+  initialState,
+  inStageGroup,
+  stageGroupCounts,
+  transition,
+  stateSchema,
+  type State,
+} from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -203,6 +211,27 @@ describe("coherent browser scenario", () => {
     expect(inStageGroup("rejected", "closed")).toBe(true);
     expect(inStageGroup("withdrawn", "closed")).toBe(false);
     expect(inStageGroup("withdrawn", "all")).toBe(true);
+    expect(
+      stageGroupCounts([
+        { stage: "submitted" },
+        { stage: "reviewed" },
+        { stage: "continued" },
+        { stage: "hired" },
+        { stage: "withdrawn" },
+      ]),
+    ).toEqual({ decision: 2, process: 1, closed: 1, all: 5 });
+  });
+  it("explains when the project comparison is unavailable", () => {
+    const jobs = initialState().jobs;
+    const withAreas = jobs.find((x) => x.experienceAreas);
+    const withoutAreas = jobs.find((x) => !x.experienceAreas);
+    expect(comparisonUnavailableReason(undefined)).toBe(
+      "Wybierz ofertę, aby porównać projekty kandydatów",
+    );
+    expect(comparisonUnavailableReason(withoutAreas)).toBe(
+      "Ta oferta nie ma obszarów doświadczenia",
+    );
+    expect(comparisonUnavailableReason(withAreas)).toBeNull();
   });
   it("rejects project cards that do not match the job's experience areas", () => {
     const s = initialState();
