@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  candidatesHref,
   comparisonUnavailableReason,
   initialState,
   inStageGroup,
@@ -225,13 +226,18 @@ describe("coherent browser scenario", () => {
     const jobs = initialState().jobs;
     const withAreas = jobs.find((x) => x.experienceAreas);
     const withoutAreas = jobs.find((x) => !x.experienceAreas);
-    expect(comparisonUnavailableReason(undefined)).toBe(
-      "Wybierz ofertę, aby porównać projekty kandydatów",
-    );
+    expect(comparisonUnavailableReason(undefined)).toBe("Wybierz ofertę, aby porównać kandydatów.");
     expect(comparisonUnavailableReason(withoutAreas)).toBe(
-      "Ta oferta nie ma obszarów doświadczenia",
+      "Ta oferta nie ma obszarów doświadczenia.",
     );
     expect(comparisonUnavailableReason(withAreas)).toBeNull();
+  });
+  it("links Moje oferty straight to the comparison only for jobs with experience areas", () => {
+    const jobs = initialState().jobs;
+    const withAreas = jobs.find((x) => x.experienceAreas)!;
+    const withoutAreas = jobs.find((x) => !x.experienceAreas)!;
+    expect(candidatesHref(withAreas)).toBe(`/app/kandydaci?oferta=${withAreas.id}&widok=tabela`);
+    expect(candidatesHref(withoutAreas)).toBe(`/app/kandydaci?oferta=${withoutAreas.id}`);
   });
   it("rejects project cards that do not match the job's experience areas", () => {
     const s = initialState();

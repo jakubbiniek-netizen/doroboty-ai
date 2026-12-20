@@ -1,4 +1,4 @@
-# Project comparison table ("Porównanie projektów", formerly "Tabela projektów")
+# Candidate comparison table ("Porównanie kandydatów", formerly "Porównanie projektów" / "Tabela projektów")
 
 ## Intent and acceptance
 
@@ -32,6 +32,14 @@ Persistence: new fields are optional, so existing v1 saves still load. Saved sta
 - "Kandydaci" has an "Oferta" select (kit `FormSelect`) with "Wszystkie oferty" plus the company's jobs, stored in `oferta`. The default is all jobs and the list. The pink selected-job notice is gone, so the job is named only once.
 - The view switch is always visible. The comparison is disabled with a visible hint for all jobs or a job without experience areas. Stage segments now work for all jobs too, still defaulting to "Do decyzji".
 - `stageGroupCounts` and `comparisonUnavailableReason` live in the model and have unit tests.
+
+## Follow-up: always-enabled comparison, Moje oferty link, MatchScore
+
+- The views are now "Lista zgłoszeń | Porównanie kandydatów". The comparison description reads "Co każdy kandydat zrobił sam w obszarach z ogłoszenia." and the caption "Porównanie kandydatów: [oferta]". This supersedes the earlier labels and the disabled button above.
+- "Porównanie kandydatów" is always enabled and has no tooltip. Without a comparable job, a click keeps the view, shows a visible hint and moves focus to "Oferta". Changing the job clears the hint.
+- The menu opens all jobs with the list. "N aplikacji" on Moje oferty opens the comparison directly for a job with experience areas, via `candidatesHref`. Such jobs also get a "Porównaj kandydatów →" link.
+- Under each name in the table is the existing MatchScore. The component has a single 13px size, so that is the smallest variant. No new score badge was added.
+- Stage segments, selection, invitations with per-person reasons and "Zobacz zgłoszenie →" are unchanged.
 
 ## Validation
 

@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { LockKeyhole } from "lucide-react";
+import { MatchScore } from "./match-score";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -116,7 +117,7 @@ export function ProjectTable({
       </div>
       <div className="project-table-scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
         <table className="project-table">
-          <caption id={captionId}>Porównanie projektów: {job.title}</caption>
+          <caption id={captionId}>Porównanie kandydatów: {job.title}</caption>
           <thead>
             <tr>
               <th scope="col" className="project-table-select">
@@ -166,6 +167,9 @@ export function ProjectTable({
                           <span className="sr-only">Tryb NDA</span>
                         </span>
                       )}
+                    </span>
+                    <span className="project-table-score">
+                      <MatchScore score={a.score} />
                     </span>
                     <span className="project-table-stage">
                       <span className="record-stage">{stageLabels[a.stage]}</span>

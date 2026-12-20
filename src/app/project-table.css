@@ -25,6 +25,20 @@
   font-size: 14px;
   color: var(--gui-text-muted-accessible);
 }
+/* Hint after clicking an unavailable comparison: ink text, no tooltip, hidden when empty. */
+.view-switch-block .comparison-hint {
+  margin-bottom: var(--gui-space-xxs);
+  color: var(--gui-text);
+  font-weight: 600;
+}
+.comparison-hint:empty {
+  display: none;
+}
+/* Secondary MatchScore under the candidate name (existing component, its only size). */
+.project-table-score {
+  display: block;
+  margin-top: var(--gui-space-xxs);
+}
 .project-table-section {
   display: grid;
   gap: var(--gui-space-s);

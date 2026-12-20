@@ -12,7 +12,7 @@ import {
   seniorityLabels,
   contractLabels,
 } from "@/features/jobs/presentation";
-import { currentPerson, jobSchema } from "./model";
+import { candidatesHref, comparisonUnavailableReason, currentPerson, jobSchema } from "./model";
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
@@ -55,11 +55,23 @@ export function EmployerJobs() {
                   <p className="mt-3 text-muted-foreground">
                     <Link
                       className="text-[var(--gui-link)] underline underline-offset-4"
-                      to={`/app/kandydaci?oferta=${job.id}`}
+                      to={candidatesHref(job)}
                       aria-label={`${applicationCount(countFor(job.id))} do oferty ${job.title}`}
                     >
                       {applicationCount(countFor(job.id))}
                     </Link>{" "}
+                    {!comparisonUnavailableReason(job) && (
+                      <>
+                        ·{" "}
+                        <Link
+                          className="text-[var(--gui-link)] underline underline-offset-4"
+                          to={candidatesHref(job)}
+                          aria-label={`Porównaj kandydatów do oferty ${job.title}`}
+                        >
+                          Porównaj kandydatów <span aria-hidden="true">→</span>
+                        </Link>{" "}
+                      </>
+                    )}
                     · {job.publicationStatus === "published" ? "Opublikowana" : "Szkic"}
                   </p>
                 </div>

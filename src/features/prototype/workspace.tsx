@@ -439,6 +439,8 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
+  // Shown after clicking "Porównanie kandydatów" when the comparison is unavailable; cleared on job change.
+  const [comparisonHint, setComparisonHint] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const jobId = employer ? params.get("oferta") : null;
   const job = jobId
@@ -495,6 +497,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <div className="candidates-job">
             <Field label="Oferta">
               <FormSelect
+                id="candidates-job"
                 ariaLabel="Oferta"
                 value={jobId ?? ""}
                 options={[
@@ -508,6 +511,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   // The comparison needs a job with experience areas; otherwise fall back to the list.
                   const next = companyJobs.find((x) => x.id === value);
                   if (comparisonUnavailableReason(next)) updated.delete("widok");
+                  setComparisonHint(null);
                   setParams(updated, { replace: true });
                 }}
               />
@@ -527,19 +531,26 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                 size="sm"
                 variant={view === "table" ? "default" : "outline"}
                 aria-pressed={view === "table"}
-                disabled={Boolean(unavailableReason)}
-                aria-describedby={unavailableReason ? "comparison-hint" : undefined}
-                onClick={() => setParam("widok", "tabela")}
+                aria-describedby={comparisonHint ? "comparison-hint" : undefined}
+                onClick={() => {
+                  // Always enabled: without a comparable job it explains why and sends focus to "Oferta".
+                  if (unavailableReason) {
+                    setComparisonHint(unavailableReason);
+                    document.getElementById("candidates-job")?.focus();
+                  } else setParam("widok", "tabela");
+                }}
               >
-                Porównanie projektów
+                Porównanie kandydatów
               </Button>
             </div>
+            <p id="comparison-hint" role="status" className="comparison-hint">
+              {comparisonHint}
+            </p>
             <p>
               {view === "table"
-                ? "Co kandydat zrobił sam w 3 obszarach z ogłoszenia."
+                ? "Co każdy kandydat zrobił sam w obszarach z ogłoszenia."
                 : "Podsumowanie zgłoszenia i Match Score."}
             </p>
-            {unavailableReason && <p id="comparison-hint">{unavailableReason}.</p>}
           </div>
           <div className="view-switch" role="group" aria-label="Etap zgłoszeń">
             {stageGroups.map((value) => (

@@ -136,11 +136,16 @@ export function stageGroupCounts(applications: { stage: Stage }[]) {
     ]),
   ) as Record<StageGroup, number>;
 }
-/** Why "Porównanie projektów" is unavailable for the chosen job, or null when it is available. */
+/** Why "Porównanie kandydatów" is unavailable for the chosen job, or null when it is available. */
 export function comparisonUnavailableReason(job?: { experienceAreas?: unknown[] }) {
-  if (!job) return "Wybierz ofertę, aby porównać projekty kandydatów";
-  if (!job.experienceAreas?.length) return "Ta oferta nie ma obszarów doświadczenia";
+  if (!job) return "Wybierz ofertę, aby porównać kandydatów.";
+  if (!job.experienceAreas?.length) return "Ta oferta nie ma obszarów doświadczenia.";
   return null;
+}
+/** Kandydaci link for one job: straight to the comparison when the job has experience areas. */
+export function candidatesHref(job: { id: string; experienceAreas?: unknown[] }) {
+  const base = `/app/kandydaci?oferta=${job.id}`;
+  return comparisonUnavailableReason(job) ? base : `${base}&widok=tabela`;
 }
 export const nextStages: Record<Stage, Stage[]> = {
   submitted: ["reviewed", "rejected"],
