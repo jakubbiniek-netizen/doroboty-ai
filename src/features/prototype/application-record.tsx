@@ -19,6 +19,7 @@ export function ApplicationRecord({
   audience,
   history,
   statusRef,
+  projectCard,
   children,
   footer,
 }: {
@@ -30,6 +31,8 @@ export function ApplicationRecord({
   audience: "candidate" | "employer";
   history: RecordEvent[];
   statusRef?: Ref<HTMLSpanElement>;
+  /** Structured project card; when given it replaces the raw "Przesłana aplikacja" text. */
+  projectCard?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -71,7 +74,7 @@ export function ApplicationRecord({
             {
               value: "answer",
               label: "Odpowiedź",
-              content: (
+              content: projectCard ?? (
                 <>
                   <h3>Przesłana aplikacja</h3>
                   <p>{application.answer}</p>

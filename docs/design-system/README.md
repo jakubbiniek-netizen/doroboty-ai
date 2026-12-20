@@ -38,14 +38,14 @@ The kit preserves its original HTML/CSS/ESM stack and examples verbatim. Its ref
 | Preserved screenshots and captures | agent-kit/reference/evidence/ and agent-kit/verification/                                                             |
 | Reference integrity                | kit-manifest.json and verify-kit.mjs, separate from the immutable kit                                                 |
 
-From the repository root, with Node 24:
+From the repository root, with Node 26:
 
 ```sh
 npm run design-system:check
 npm run design-system:dev
 ```
 
-The first command verifies all 67 file hashes, local references, JavaScript syntax and six kit tests. The second serves the complete kit at http://127.0.0.1:8952/. For a port conflict, use `UI_KIT_PORT=8953 npm run design-system:dev`. No npm install inside the kit is needed; it has no dependencies. Serve the kit over HTTP because its examples use ES modules. The human reference HTML can also be opened directly.
+The first command verifies all 67 file hashes, local references, JavaScript syntax and six kit tests. The project runs on Node 26; the immutable kit's own `scripts/check.mjs` still pins Node 24, so [check-kit.mjs](check-kit.mjs) runs the same checks from the host side without that guard. The second serves the complete kit at http://127.0.0.1:8952/. For a port conflict, use `UI_KIT_PORT=8953 npm run design-system:dev`. No npm install inside the kit is needed; it has no dependencies. Serve the kit over HTTP because its examples use ES modules. The human reference HTML can also be opened directly.
 
 The product remains `npm run dev` at http://127.0.0.1:3001/. These are separate entry points. The kit lives outside src/ and public/. The host deliberately resolves its bundled font and illustration through Vite, while keeping standalone controllers, fixture data, renderers and global styles out of product runtime imports. Host-owned adapted styles and components are listed in IMPLEMENTATION.md.
 

@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode, RefObject } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -18,6 +19,9 @@ export function ConfirmDialog({
   pending,
   error,
   label = "Potwierdź",
+  actionVariant = "destructive",
+  children,
+  finalFocus,
 }: {
   open: boolean;
   onOpenChange: (value: boolean) => void;
@@ -27,6 +31,12 @@ export function ConfirmDialog({
   pending: boolean;
   error?: string;
   label?: string;
+  /** Use "default" for a non-destructive confirmation such as an invitation. */
+  actionVariant?: "destructive" | "default";
+  /** Optional fields shown between the description and the actions. */
+  children?: ReactNode;
+  /** Element to focus when the dialog closes; defaults to the trigger. */
+  finalFocus?: RefObject<HTMLElement | null>;
 }) {
   return (
     <AlertDialog
@@ -35,11 +45,12 @@ export function ConfirmDialog({
         if (!pending) onOpenChange(value);
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         {error && (
           <p role="alert" className="error-message">
             {error}
@@ -47,7 +58,7 @@ export function ConfirmDialog({
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Anuluj</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={pending} onClick={onConfirm}>
+          <AlertDialogAction variant={actionVariant} disabled={pending} onClick={onConfirm}>
             {pending ? "Zapisywanie…" : label}
           </AlertDialogAction>
         </AlertDialogFooter>

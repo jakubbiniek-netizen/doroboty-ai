@@ -17,7 +17,7 @@
     "check": "npm run format:check && npm run design-system:check && npm run lint && npm run typecheck && npm test && npm run verify:packet && npm run build && npm run test:e2e",
     "package:participant": "node scripts/package-participant.mjs",
     "verify:packet": "node scripts/verify-participant.mjs",
-    "design-system:check": "node docs/design-system/verify-kit.mjs && npm --prefix docs/design-system/agent-kit run check",
+    "design-system:check": "node docs/design-system/verify-kit.mjs && node docs/design-system/check-kit.mjs",
     "design-system:dev": "npm --prefix docs/design-system/agent-kit run dev"
   },
   "dependencies": {
@@ -53,7 +53,7 @@
     "globals": "^16.0.0"
   },
   "engines": {
-    "node": ">=24 <27"
+    "node": ">=26 <27"
   },
   "type": "module"
 }

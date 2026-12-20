@@ -1,6 +1,7 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import projectTable from "./data/project-table.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -11,6 +12,21 @@ const id = z
 const shortText = z.string().trim().min(1).max(200);
 const text = z.string().trim().max(12000);
 export const MIN_APPLICATION_ANSWER_LENGTH = 20;
+export const EXPERIENCE_AREA_COUNT = 3;
+const experienceAreaSchema = z.object({ id, label: shortText });
+export const specificities = ["concrete", "partial", "general", "none"] as const;
+export type Specificity = (typeof specificities)[number];
+const projectCardEntrySchema = z.object({
+  areaId: id,
+  project: text.min(1),
+  role: text.min(1),
+  effect: text.min(1),
+  learned: text.optional(),
+  nda: z.boolean(),
+  specificity: z.enum(specificities),
+  gap: shortText.optional(),
+});
+export type ProjectCardEntry = z.infer<typeof projectCardEntrySchema>;
 const companySchema = z.object({
   id,
   slug: id,
@@ -53,6 +69,13 @@ export const jobSchema = z
     verificationStatus: z.enum(["unverified", "editorial", "employer_verified"]),
     sourceBrief: text.optional(),
     generatedDescription: text.optional(),
+    experienceAreas: z
+      .array(experienceAreaSchema)
+      .length(EXPERIENCE_AREA_COUNT)
+      .refine((areas) => new Set(areas.map((x) => x.id)).size === areas.length, {
+        message: "Duplicate experience areas",
+      })
+      .optional(),
   })
   .refine(
     (job) =>
@@ -94,6 +117,51 @@ export const stageLabels: Record<Stage, string> = {
   withdrawn: "Wycofana",
   hired: "Zatrudnienie",
 };
+/** Employer list segments for one job. "withdrawn" belongs only to "all". */
+export const stageGroups = ["decision", "process", "closed", "all"] as const;
+export type StageGroup = (typeof stageGroups)[number];
+export const stageGroupStages: Record<Exclude<StageGroup, "all">, Stage[]> = {
+  decision: ["submitted", "reviewed"],
+  process: ["interview_invited", "first_conversation_held", "continued"],
+  closed: ["hired", "rejected"],
+};
+export function inStageGroup(stage: Stage, group: StageGroup) {
+  return group === "all" || stageGroupStages[group].includes(stage);
+}
+export function stageGroupCounts(applications: { stage: Stage }[]) {
+  return Object.fromEntries(
+    stageGroups.map((group) => [
+      group,
+      applications.filter((x) => inStageGroup(x.stage, group)).length,
+    ]),
+  ) as Record<StageGroup, number>;
+}
+/** Why "Porównanie kandydatów" is unavailable for the chosen job, or null when it is available. */
+export function comparisonUnavailableReason(job?: { experienceAreas?: unknown[] }) {
+  if (!job) return "Wybierz ofertę, aby porównać kandydatów.";
+  if (!job.experienceAreas?.length) return "Ta oferta nie ma obszarów doświadczenia.";
+  return null;
+}
+/**
+ * Rows of "Porównanie kandydatów": every application of the job, in order. `cells` follows the job's
+ * areas (undefined where an entry is missing) and is null for applications sent before project cards.
+ */
+export function comparisonRows<A extends { projectCard?: ProjectCardEntry[] }>(
+  areas: { id: string }[],
+  applications: A[],
+) {
+  return applications.map((application) => ({
+    application,
+    cells: application.projectCard
+      ? areas.map((area) => application.projectCard!.find((x) => x.areaId === area.id))
+      : null,
+  }));
+}
+/** Kandydaci link for one job: straight to the comparison when the job has experience areas. */
+export function candidatesHref(job: { id: string; experienceAreas?: unknown[] }) {
+  const base = `/app/kandydaci?oferta=${job.id}`;
+  return comparisonUnavailableReason(job) ? base : `${base}&widok=tabela`;
+}
 export const nextStages: Record<Stage, Stage[]> = {
   submitted: ["reviewed", "rejected"],
   reviewed: ["interview_invited", "rejected"],
@@ -118,6 +186,8 @@ const applicationSchema = z.object({
   score: z.number().int().min(0).max(100),
   summary: text,
   stage: z.enum(stages),
+  projectCard: z.array(projectCardEntrySchema).length(EXPERIENCE_AREA_COUNT).optional(),
+  interviewQuestion: text.min(1).optional(),
   events: z
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
     .min(1)
@@ -170,6 +240,16 @@ export const stateSchema = z
       )
         problem("Invalid application reference");
       keys.add(key);
+      if (a.projectCard) {
+        const areas = jobs.get(a.jobId)?.experienceAreas?.map((x) => x.id) ?? [];
+        const cardAreas = a.projectCard.map((x) => x.areaId);
+        if (
+          areas.length !== cardAreas.length ||
+          new Set(cardAreas).size !== cardAreas.length ||
+          !cardAreas.every((x) => areas.includes(x))
+        )
+          problem("Project card does not match job experience areas");
+      }
       if (a.events[0]?.stage !== "submitted" || a.events.at(-1)?.stage !== a.stage)
         problem("Invalid application history");
       for (let i = 1; i < a.events.length; i++) {
@@ -211,6 +291,11 @@ export type Action =
       consent: boolean;
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
+  | {
+      type: "stage_many";
+      items: { applicationId: string; note: string }[];
+      stage: Stage;
+    }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
   | { type: "company"; name: string; description: string };
@@ -243,6 +328,45 @@ export function initialState(): State {
     summary: bob.exampleSummary,
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
+  });
+  const comparisonJob = state.jobs.find((x) => x.id === projectTable.jobId)!;
+  const areaLabels = new Map(comparisonJob.experienceAreas?.map((x) => [x.id, x.label]));
+  projectTable.applications.forEach((seed, index) => {
+    const candidate = state.people.find((x) => x.id === seed.candidateId)!;
+    const projectCard = z.array(projectCardEntrySchema).parse(seed.projectCard);
+    state.applications.push({
+      id: `application-${comparisonJob.slug}-${index + 1}`,
+      candidateId: candidate.id,
+      jobId: comparisonJob.id,
+      companyId: comparisonJob.companyId,
+      jobTitle: comparisonJob.title,
+      candidateName: candidate.name,
+      cv: candidate.cv,
+      answer: projectCard
+        .map((entry) =>
+          [
+            areaLabels.get(entry.areaId),
+            `Projekt: ${entry.project}`,
+            `Moja rola: ${entry.role}`,
+            `Efekt: ${entry.effect}`,
+            entry.learned ? `Wnioski: ${entry.learned}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        )
+        .join("\n\n"),
+      sourceNotes: "",
+      generatedAnswer: "",
+      score: candidate.exampleScore,
+      summary: candidate.exampleSummary,
+      stage: "reviewed",
+      projectCard,
+      interviewQuestion: seed.interviewQuestion,
+      events: [
+        { stage: "submitted", at: `2026-12-0${index + 2}T09:00:00.000Z`, note: "" },
+        { stage: "reviewed", at: "2026-12-10T09:00:00.000Z", note: "" },
+      ],
+    });
   });
   return stateSchema.parse(state);
 }
@@ -317,24 +441,42 @@ export function transition(
       }),
     );
     s.drafts = s.drafts.filter((x) => !(x.candidateId === p.id && x.jobId === job.id));
-  } else if (action.type === "stage" || action.type === "withdraw") {
+  } else if (action.type === "stage" || action.type === "stage_many") {
+    const p = employer();
+    const items =
+      action.type === "stage"
+        ? [{ applicationId: action.applicationId, note: action.note }]
+        : action.items;
+    if (!items.length || new Set(items.map((x) => x.applicationId)).size !== items.length)
+      fail("Wybierz kandydatów.");
+    if (action.type === "stage_many" && items.some((x) => !x.note.trim()))
+      fail("Uzupełnij powód dla każdej osoby.");
+    // Validate every application before changing any, so a batch is all-or-nothing.
+    const targets = items.map(({ applicationId, note }) => {
+      const application = s.applications.find((x) => x.id === applicationId);
+      if (!application) return fail("Nie znaleziono aplikacji.");
+      if (
+        application.companyId !== p.companyId ||
+        !nextStages[application.stage].includes(action.stage)
+      )
+        fail("Ta zmiana etapu nie jest dostępna.");
+      return { application, note: note.trim() };
+    });
+    for (const { application, note } of targets) {
+      application.stage = action.stage;
+      application.events.push({ stage: action.stage, at: now, note });
+    }
+  } else if (action.type === "withdraw") {
     const application = s.applications.find((x) => x.id === action.applicationId);
     if (!application) return fail("Nie znaleziono aplikacji.");
-    const stage = action.type === "withdraw" ? "withdrawn" : action.stage;
-    if (action.type === "withdraw") {
-      const p = candidate();
-      if (
-        application.candidateId !== p.id ||
-        ["hired", "rejected", "withdrawn"].includes(application.stage)
-      )
-        fail("Nie można wycofać tej aplikacji.");
-    } else {
-      const p = employer();
-      if (application.companyId !== p.companyId || !nextStages[application.stage].includes(stage))
-        fail("Ta zmiana etapu nie jest dostępna.");
-    }
-    application.stage = stage;
-    application.events.push({ stage, at: now, note: action.type === "stage" ? action.note : "" });
+    const p = candidate();
+    if (
+      application.candidateId !== p.id ||
+      ["hired", "rejected", "withdrawn"].includes(application.stage)
+    )
+      fail("Nie można wycofać tej aplikacji.");
+    application.stage = "withdrawn";
+    application.events.push({ stage: "withdrawn", at: now, note: "" });
   } else if (action.type === "publish") {
     const p = employer();
     const job = jobSchema.parse(action.job);

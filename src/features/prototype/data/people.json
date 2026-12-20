@@ -22,6 +22,61 @@
     "exampleSummary": "Doświadczenie w produktach B2B i automatyzacji obsługi. Podczas rozmowy warto doprecyzować zakres samodzielnych decyzji."
   },
   {
+    "id": "candidate-kuba-kowalczyk",
+    "role": "candidate",
+    "name": "Kuba Kowalczyk",
+    "headline": "Inżynier AI",
+    "bio": "",
+    "location": "Polska",
+    "cv": "Doświadczony inżynier AI z praktyką w budowie rozwiązań wyszukiwania. Łączy kompetencje techniczne z nastawieniem na wartość biznesową i efektywną współpracę w zespole.",
+    "exampleScore": 82,
+    "exampleSummary": "Doświadczony inżynier AI z praktyką w budowie rozwiązań wyszukiwania. Łączy kompetencje techniczne z nastawieniem na wartość biznesową i efektywną współpracę w zespole."
+  },
+  {
+    "id": "candidate-bartek-cieslak",
+    "role": "candidate",
+    "name": "Bartek Cieślak",
+    "headline": "Inżynier AI",
+    "bio": "",
+    "location": "Polska",
+    "cv": "Inżynier AI z doświadczeniem w projektach dla dużych organizacji. Skutecznie łączy kompetencje techniczne ze zrozumieniem potrzeb biznesu i pracą zespołową.",
+    "exampleScore": 79,
+    "exampleSummary": "Inżynier AI z doświadczeniem w projektach dla dużych organizacji. Skutecznie łączy kompetencje techniczne ze zrozumieniem potrzeb biznesu i pracą zespołową."
+  },
+  {
+    "id": "candidate-marta-wojcik",
+    "role": "candidate",
+    "name": "Marta Wójcik",
+    "headline": "Specjalistka AI",
+    "bio": "",
+    "location": "Polska",
+    "cv": "Doświadczona specjalistka AI z praktyką w rozwiązaniach wyszukiwania. Łączy kompetencje techniczne z orientacją na użytkownika i efektywną współpracę w zespole.",
+    "exampleScore": 84,
+    "exampleSummary": "Doświadczona specjalistka AI z praktyką w rozwiązaniach wyszukiwania. Łączy kompetencje techniczne z orientacją na użytkownika i efektywną współpracę w zespole."
+  },
+  {
+    "id": "candidate-natalia-nowicka",
+    "role": "candidate",
+    "name": "Natalia Nowicka",
+    "headline": "Inżynierka AI",
+    "bio": "",
+    "location": "Polska",
+    "cv": "Zaangażowana inżynierka AI z doświadczeniem w projektach wyszukiwania. Łączy kompetencje techniczne z komunikatywnością i nastawieniem na wartość biznesową.",
+    "exampleScore": 83,
+    "exampleSummary": "Zaangażowana inżynierka AI z doświadczeniem w projektach wyszukiwania. Łączy kompetencje techniczne z komunikatywnością i nastawieniem na wartość biznesową."
+  },
+  {
+    "id": "candidate-piotr-zajac",
+    "role": "candidate",
+    "name": "Piotr Zając",
+    "headline": "Inżynier AI",
+    "bio": "",
+    "location": "Polska",
+    "cv": "Inżynier AI z doświadczeniem w chatbotach i bazach wiedzy. Łączy kompetencje techniczne z nastawieniem na jakość i efektywną współpracę w zespole.",
+    "exampleScore": 77,
+    "exampleSummary": "Inżynier AI z doświadczeniem w chatbotach i bazach wiedzy. Łączy kompetencje techniczne z nastawieniem na jakość i efektywną współpracę w zespole."
+  },
+  {
     "id": "employer-brightlabs",
     "role": "employer",
     "companyId": "10000000-0000-4000-8000-000000000001",

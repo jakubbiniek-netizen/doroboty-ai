@@ -6,7 +6,7 @@ A forkable recruitment prototype for non-technical AIPH3 participants working wi
 
 ## Primary outcome
 
-A participant can start with Node.js 24 and npm, extend the prototype and test a coherent job → candidate application → employer decision workflow.
+A participant can start with Node.js 26 and npm, extend the prototype and test a coherent job → candidate application → employer decision workflow.
 
 ## Behavior
 

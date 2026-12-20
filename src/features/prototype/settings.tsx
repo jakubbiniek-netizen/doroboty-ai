@@ -54,6 +54,7 @@ export function SettingsPage() {
         <p>
           Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
           Twoich danych. Eksport pozwala przekazać scenariusz lub zachować kopię przed resetem.
+          Pracuj w jednej karcie: dwie otwarte karty mogą nadpisać swoje zmiany bez ostrzeżenia.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -98,6 +99,14 @@ export function SettingsPage() {
         <p>
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
+        </p>
+      </section>
+      <section className="prototype-panel prototype-form mt-6">
+        <h2>Zgłoś problem</h2>
+        <p>
+          Napisz na kanale kursu: dołącz zrzut ekranu, adres strony i opis, co kliknięto. Jeśli
+          problem dotyczy danych, dołącz plik z „Eksportuj dane” (zawiera tylko dane scenariusza).
+          Prototyp nie zbiera błędów automatycznie.
         </p>
       </section>
       <ConfirmDialog

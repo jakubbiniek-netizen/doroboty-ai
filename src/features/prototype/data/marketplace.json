@@ -38,7 +38,7 @@
       "companyId": "10000000-0000-4000-8000-000000000001",
       "title": "AI Product Manager",
       "summary": "Poprowadź produkt od problemu operacyjnego do mierzalnego wdrożenia AI.",
-      "description": "W BrightLabs rozwijamy narzędzia dla zespołów finansowych i operacyjnych. Szukamy AI Product Managera, który poprowadzi wybrany obszar produktu: od rozmów z użytkownikami po sprawdzenie, czy wdrożenie ułatwiło im pracę. Będziesz współpracować z designerem, inżynierami i osobami prowadzącymi wdrożenia u klientów.\n\n### Co będzie na Twoim biurku\n\nProcesy naszych klientów nadal opierają się na arkuszach, wiadomościach i ręcznym sprawdzaniu dokumentów. Pomysłów na automatyzację jest więcej niż czasu na ich realizację. Twoim zadaniem będzie ustalić, które z nich warto sprawdzić i jaki zakres ma sens na początek.\n\n- Poprowadzisz discovery i zbierzesz dane o obecnym sposobie pracy: czasie obsługi, poprawkach i wyjątkach.\n- Z zespołem wybierzesz rozwiązanie, przygotujesz eksperyment i ustalisz kryteria odbioru.\n- Uzgodnisz priorytety i zależności, a po wdrożeniu wrócisz do użytkowników z pytaniami o wynik.\n\n### Na początek: jeden proces finansowy\n\nW pierwszym kwartale poznasz klientów i wybierzesz z zespołem ograniczony scenariusz do pilota. Przygotujecie prototyp, sprawdzicie go z użytkownikami i porównacie wynik z punktem wyjścia. Na koniec przedstawisz rekomendację: co rozwijamy, co poprawiamy, z czego rezygnujemy. Nie każdy problem wymaga modelu językowego.\n\n### Doświadczenie, z którego skorzystasz\n\nMasz za sobą prowadzenie produktu cyfrowego od discovery do wdrożenia. Umiesz połączyć rozmowy z analizą danych i wyjaśnić, dlaczego ograniczasz zakres. Rozmawiasz z inżynierami o jakości, koszcie i ograniczeniach rozwiązania. Nie musisz samodzielnie trenować modeli. Przyda się znajomość produktów B2B i procesów operacyjnych.\n\n### Ustalenia organizacyjne\n\nWarszawa, praca hybrydowa, umowa o pracę: 22 000–29 000 zł brutto miesięcznie. Warsztaty i spotkania planujemy wspólnie. Priorytety uzgadniasz z osobą odpowiedzialną za obszar, a zobowiązania wobec klienta z zespołem wdrożeniowym.\n\nRekrutacja to rozmowa wstępna, omówienie jednego Twojego projektu i spotkanie z zespołem. Chcemy poznać decyzje i ich konsekwencje; poufne materiały możesz zastąpić opisem.",
+      "description": "W BrightLabs rozwijamy narzędzia dla zespołów finansowych i operacyjnych. Szukamy AI Product Managera, który poprowadzi wybrany obszar produktu: od rozmów z użytkownikami po sprawdzenie, czy wdrożenie ułatwiło im pracę. Będziesz współpracować z designerem, inżynierami i osobami prowadzącymi wdrożenia u klientów.\n\n### Co będzie na Twoim biurku\n\nProcesy naszych klientów nadal opierają się na arkuszach, wiadomościach i ręcznym sprawdzaniu dokumentów. Pomysłów na automatyzację jest więcej niż czasu na ich realizację. Twoim zadaniem będzie ustalić, które z nich warto sprawdzić i jaki zakres ma sens na początek.\n\n- Poprowadzisz discovery i zbierzesz dane o obecnym sposobie pracy: czasie obsługi, poprawkach i wyjątkach.\n- Z zespołem wybierzesz rozwiązanie, przygotujesz eksperyment i ustalisz kryteria odbioru.\n- Uzgodnisz priorytety i zależności, a po wdrożeniu wrócisz do użytkowników z pytaniami o wynik.\n\n### Na początek: jeden proces finansowy\n\nW pierwszym kwartale poznasz klientów i wybierzesz z zespołem ograniczony scenariusz do pilota. Przygotujecie prototyp, sprawdzicie go z użytkownikami i porównacie wynik z punktem wyjścia. Na koniec przedstawisz rekomendację: co rozwijamy, co poprawiamy, z czego rezygnujemy. Nie każdy problem wymaga modelu językowego.\n\n### Doświadczenie, z którego skorzystasz\n\nMasz za sobą prowadzenie produktu cyfrowego od discovery do wdrożenia. Umiesz połączyć rozmowy z analizą danych i wyjaśnić, dlaczego ograniczasz zakres. Rozmawiasz z inżynierami o jakości, koszcie i ograniczeniach rozwiązania. Nie musisz samodzielnie trenować modeli. Przyda się znajomość produktów B2B i procesów operacyjnych.\n\n### Ustalenia organizacyjne\n\nWarszawa, praca hybrydowa, umowa o pracę: 22 000–29 000 zł brutto miesięcznie. Warsztaty i spotkania planujemy wspólnie. Priorytety uzgadniasz z osobą odpowiedzialną za obszar, a zobowiązania wobec klienta z zespołem wdrożeniowym.\n\nRekrutacja to rozmowa wstępna, omówienie jednego Twojego projektu i spotkanie z zespołem. Chcemy poznać decyzje i ich konsekwencje; poufne materiały możesz zastąpić opisem.\n\n### Trzy obszary doświadczenia\n\n1. Discovery i dane o obecnym procesie - czas obsługi, poprawki, wyjątki.\n2. Pilot z kryteriami odbioru - zakres, prototyp, porównanie z punktem wyjścia.\n3. Rekomendacja po wdrożeniu - co rozwijamy, co poprawiamy, z czego rezygnujemy.\n\nW zgłoszeniu opisz po jednym projekcie dla każdego obszaru: swoją rolę i efekt. Jeśli czegoś nie robiłeś(-aś), napisz to wprost.",
       "category": "lead",
       "function": "product",
       "remoteStatus": "hybrid",
@@ -57,7 +57,21 @@
       "publicationStatus": "published",
       "publishedAt": "2026-09-28T09:00:00.000Z",
       "expiryAt": "2026-11-30T23:59:59.000Z",
-      "verificationStatus": "employer_verified"
+      "verificationStatus": "employer_verified",
+      "experienceAreas": [
+        {
+          "id": "discovery",
+          "label": "Discovery i dane o obecnym procesie - czas obsługi, poprawki, wyjątki"
+        },
+        {
+          "id": "pilot",
+          "label": "Pilot z kryteriami odbioru - zakres, prototyp, porównanie z punktem wyjścia"
+        },
+        {
+          "id": "rekomendacja",
+          "label": "Rekomendacja po wdrożeniu - co rozwijamy, co poprawiamy, z czego rezygnujemy"
+        }
+      ]
     },
     {
       "id": "20000000-0000-4000-8000-000000000002",
@@ -119,7 +133,7 @@
       "companyId": "10000000-0000-4000-8000-000000000001",
       "title": "AI Operations Specialist",
       "summary": "Automatyzuj powtarzalne procesy i ucz zespół bezpiecznej pracy z AI.",
-      "description": "Warszawa · stacjonarnie · umowa o pracę · 11 000–16 000 zł brutto miesięcznie.\n\nW BrightLabs szukamy osoby do usprawniania pracy finansów i obsługi klienta. Będziesz blisko ludzi, którzy dziś ręcznie przepisują dane, sprawdzają załączniki i przekazują zgłoszenia. W integracjach wspiera Cię inżynier, a za proces odpowiada jego właściciel.\n\n### Trzy rzeczy, którymi się zajmiesz\n\n1. Rozpiszesz proces razem z użytkownikami: kroki, wyjątki, dane i miejsca wymagające decyzji.\n2. Zbudujesz małe automatyzacje, sprawdzisz ich wyniki i zostawisz ręczną ścieżkę obsługi błędów.\n3. Pomożesz zespołowi zacząć z nich korzystać: instrukcja, demonstracja, poprawki po pierwszych dniach pracy.\n\n### Z czym przychodzisz\n\n- Znasz arkusze i narzędzie takie jak n8n lub Make.\n- Rozumiesz podstawy API, webhooków i JSON; umiesz opisać błąd osobie technicznej.\n- Potrafisz dopytać o nietypowy przypadek i sprawdzić treść wygenerowaną przez model.\n\n### Jak zaczniemy\n\nNa początek wybierzemy jeden powtarzalny krok do usprawnienia i zmierzymy, ile zajmuje czasu. Pierwszy kwartał ma zakończyć się używanym rozwiązaniem z instrukcją i ustalonym właścicielem utrzymania. Na rekrutacji omówimy Twoje wcześniejsze usprawnienie, a potem poznasz zespół. Wystarczy opis lub schemat bez danych klientów.",
+      "description": "Warszawa · stacjonarnie · umowa o pracę · 11 000–16 000 zł brutto miesięcznie.\n\nW BrightLabs szukamy osoby do usprawniania pracy finansów i obsługi klienta. Będziesz blisko ludzi, którzy dziś ręcznie przepisują dane, sprawdzają załączniki i przekazują zgłoszenia. W integracjach wspiera Cię inżynier, a za proces odpowiada jego właściciel.\n\n### Trzy rzeczy, którymi się zajmiesz\n\n1. Rozpiszesz proces razem z użytkownikami: kroki, wyjątki, dane i miejsca wymagające decyzji.\n2. Zbudujesz małe automatyzacje, sprawdzisz ich wyniki i zostawisz ręczną ścieżkę obsługi błędów.\n3. Pomożesz zespołowi zacząć z nich korzystać: instrukcja, demonstracja, poprawki po pierwszych dniach pracy.\n\n### Z czym przychodzisz\n\n- Znasz arkusze i narzędzie takie jak n8n lub Make.\n- Rozumiesz podstawy API, webhooków i JSON; umiesz opisać błąd osobie technicznej.\n- Potrafisz dopytać o nietypowy przypadek i sprawdzić treść wygenerowaną przez model.\n\n### Jak zaczniemy\n\nNa początek wybierzemy jeden powtarzalny krok do usprawnienia i zmierzymy, ile zajmuje czasu. Pierwszy kwartał ma zakończyć się używanym rozwiązaniem z instrukcją i ustalonym właścicielem utrzymania. Na rekrutacji omówimy Twoje wcześniejsze usprawnienie, a potem poznasz zespół. Wystarczy opis lub schemat bez danych klientów.\n\n### Trzy obszary doświadczenia\n\n1. Mapa procesu z użytkownikami - kroki, wyjątki, miejsca decyzji.\n2. Automatyzacja z ręczną ścieżką obsługi błędów.\n3. Wdrożenie w zespole - instrukcja, demonstracja, poprawki po starcie.\n\nW zgłoszeniu opisz po jednym projekcie dla każdego obszaru: swoją rolę i efekt. Jeśli czegoś nie robiłeś(-aś), napisz to wprost.",
       "category": "apply",
       "function": "operations",
       "remoteStatus": "onsite",
@@ -138,7 +152,18 @@
       "publicationStatus": "published",
       "publishedAt": "2026-09-16T09:00:00.000Z",
       "expiryAt": "2026-11-16T23:59:59.000Z",
-      "verificationStatus": "unverified"
+      "verificationStatus": "unverified",
+      "experienceAreas": [
+        {
+          "id": "proces",
+          "label": "Mapa procesu z użytkownikami - kroki, wyjątki, miejsca decyzji"
+        },
+        { "id": "automatyzacja", "label": "Automatyzacja z ręczną ścieżką obsługi błędów" },
+        {
+          "id": "wdrozenie",
+          "label": "Wdrożenie w zespole - instrukcja, demonstracja, poprawki po starcie"
+        }
+      ]
     },
     {
       "id": "20000000-0000-4000-8000-000000000005",
@@ -193,6 +218,34 @@
       "publishedAt": "2026-09-08T09:00:00.000Z",
       "expiryAt": "2026-11-08T23:59:59.000Z",
       "verificationStatus": "editorial"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "slug": "wyszukiwarka-dokumentow",
+      "companyId": "10000000-0000-4000-8000-000000000001",
+      "title": "Wyszukiwarka dokumentów",
+      "summary": "Rozwijaj wyszukiwarkę dokumentów w istniejącym systemie zespołu BrightLabs.",
+      "description": "Warszawa, hybrydowo. B2B: 18 000–25 000 zł netto + VAT miesięcznie.\n\nBrightLabs rozwija wyszukiwarkę dokumentów, które zmieniają się codziennie.\n\n### Trzy obszary doświadczenia\n\n1. Aktualizacja indeksu, gdy dokumenty zmieniają się codziennie.\n2. Ocena jakości wyszukiwania - kiedy wynik jest „dobry”?\n3. Integracja z API zespołu - wyszukiwarka w istniejącym systemie.\n\nW zgłoszeniu opisz po jednym projekcie dla każdego obszaru: swoją rolę i efekt. Jeśli czegoś nie robiłeś(-aś), napisz to wprost.",
+      "category": "build",
+      "function": "engineering",
+      "remoteStatus": "hybrid",
+      "locations": ["Warszawa"],
+      "seniority": "mid",
+      "contract": "b2b",
+      "salaryMin": 18000,
+      "salaryMax": 25000,
+      "salaryCurrency": "PLN",
+      "salaryPeriod": "month",
+      "salaryKind": "net",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "expiryAt": "2027-02-01T23:59:59.000Z",
+      "verificationStatus": "employer_verified",
+      "experienceAreas": [
+        { "id": "indeks", "label": "Aktualizacja indeksu, gdy dokumenty zmieniają się codziennie" },
+        { "id": "jakosc", "label": "Ocena jakości wyszukiwania - kiedy wynik jest „dobry”?" },
+        { "id": "api", "label": "Integracja z API zespołu - wyszukiwarka w istniejącym systemie" }
+      ]
     }
   ]
 }

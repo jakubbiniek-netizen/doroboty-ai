@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import {
+  candidatesHref,
+  comparisonRows,
+  comparisonUnavailableReason,
+  initialState,
+  inStageGroup,
+  stageGroupCounts,
+  transition,
+  stateSchema,
+  type State,
+} from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -33,7 +43,7 @@ describe("coherent browser scenario", () => {
     };
     expect(() => transition(s, input, time)).toThrow("Zatwierdź");
     expect(() => transition(submitted(), { ...input, consent: true }, time)).toThrow("już wysłana");
-    expect(s.applications).toHaveLength(1);
+    expect(s.applications).toHaveLength(initialState().applications.length);
   });
   it("preserves approved sources while profile and notes evolve", () => {
     const s = submitted();
@@ -124,6 +134,168 @@ describe("coherent browser scenario", () => {
     const unknown = initialState();
     unknown.jobs[0].companyId = "missing";
     expect(stateSchema.safeParse(unknown).success).toBe(false);
+  });
+  it("invites several reviewed applications atomically with a reason per application", () => {
+    const s = as(initialState(), "employer-brightlabs");
+    const comparison = s.applications.filter((x) => x.projectCard);
+    expect(comparison).toHaveLength(5);
+    expect(comparison.every((x) => x.stage === "reviewed")).toBe(true);
+    const [kuba, bartek] = comparison;
+    const later = "2026-12-15T10:00:00.000Z";
+    const invited = transition(
+      s,
+      {
+        type: "stage_many",
+        stage: "interview_invited",
+        items: [
+          { applicationId: kuba.id, note: "  Indeks i ewaluacja opisane konkretnie.  " },
+          { applicationId: bartek.id, note: "Szczegóły NDA na rozmowie." },
+        ],
+      },
+      later,
+    );
+    const lastEvent = (id: string) => invited.applications.find((x) => x.id === id)!.events.at(-1);
+    expect(lastEvent(kuba.id)).toEqual({
+      stage: "interview_invited",
+      at: later,
+      note: "Indeks i ewaluacja opisane konkretnie.",
+    });
+    expect(lastEvent(bartek.id)).toEqual({
+      stage: "interview_invited",
+      at: later,
+      note: "Szczegóły NDA na rozmowie.",
+    });
+    expect(invited.applications.find((x) => x.id === comparison[2].id)?.stage).toBe("reviewed");
+    const batch = (items: { applicationId: string; note: string }[]) => ({
+      type: "stage_many" as const,
+      stage: "interview_invited" as const,
+      items,
+    });
+    // Every reason is required.
+    expect(() =>
+      transition(
+        s,
+        batch([
+          { applicationId: kuba.id, note: "Powód" },
+          { applicationId: bartek.id, note: "   " },
+        ]),
+      ),
+    ).toThrow("Uzupełnij powód");
+    // Marek's submitted application cannot skip review, so the whole batch is rejected.
+    expect(() =>
+      transition(
+        s,
+        batch([
+          { applicationId: kuba.id, note: "Powód" },
+          { applicationId: "application-example", note: "Powód" },
+        ]),
+      ),
+    ).toThrow("nie jest dostępna");
+    expect(() =>
+      transition(
+        s,
+        batch([
+          { applicationId: kuba.id, note: "Powód" },
+          { applicationId: kuba.id, note: "Powód" },
+        ]),
+      ),
+    ).toThrow("Wybierz kandydatów");
+    expect(() =>
+      transition(as(s, "employer-northstar"), batch([{ applicationId: kuba.id, note: "Powód" }])),
+    ).toThrow();
+  });
+  it("groups stages into decision, process and closed segments", () => {
+    expect(inStageGroup("submitted", "decision")).toBe(true);
+    expect(inStageGroup("reviewed", "decision")).toBe(true);
+    for (const stage of ["interview_invited", "first_conversation_held", "continued"] as const)
+      expect(inStageGroup(stage, "process")).toBe(true);
+    expect(inStageGroup("hired", "closed")).toBe(true);
+    expect(inStageGroup("rejected", "closed")).toBe(true);
+    expect(inStageGroup("withdrawn", "closed")).toBe(false);
+    expect(inStageGroup("withdrawn", "all")).toBe(true);
+    expect(
+      stageGroupCounts([
+        { stage: "submitted" },
+        { stage: "reviewed" },
+        { stage: "continued" },
+        { stage: "hired" },
+        { stage: "withdrawn" },
+      ]),
+    ).toEqual({ decision: 2, process: 1, closed: 1, all: 5 });
+  });
+  it("explains when the project comparison is unavailable", () => {
+    const jobs = initialState().jobs;
+    const withAreas = jobs.find((x) => x.experienceAreas);
+    const withoutAreas = jobs.find((x) => !x.experienceAreas);
+    expect(comparisonUnavailableReason(undefined)).toBe("Wybierz ofertę, aby porównać kandydatów.");
+    expect(comparisonUnavailableReason(withoutAreas)).toBe(
+      "Ta oferta nie ma obszarów doświadczenia.",
+    );
+    expect(comparisonUnavailableReason(withAreas)).toBeNull();
+  });
+  it("gives every BrightLabs job three experience areas listed in its description", () => {
+    const s = initialState();
+    const brightLabs = s.jobs.filter((x) => x.companyId === s.jobs[0].companyId);
+    expect(brightLabs).toHaveLength(3);
+    for (const job of brightLabs) {
+      expect(job.experienceAreas).toHaveLength(3);
+      expect(comparisonUnavailableReason(job)).toBeNull();
+      expect(job.description).toContain("### Trzy obszary doświadczenia");
+      for (const area of job.experienceAreas!) expect(job.description).toContain(area.label);
+    }
+  });
+  it("compares a single candidate without a project card as one row with no cells", () => {
+    const s = initialState();
+    const job = s.jobs.find((x) => x.title === "AI Product Manager")!;
+    const applications = s.applications.filter((x) => x.jobId === job.id);
+    expect(applications.map((x) => x.candidateName)).toEqual(["Marek Nowak"]);
+    const rows = comparisonRows(job.experienceAreas!, applications);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].application.id).toBe("application-example");
+    expect(rows[0].cells).toBeNull();
+    expect(comparisonRows(job.experienceAreas!, [])).toEqual([]);
+  });
+  it("orders project card cells by the job's areas", () => {
+    const s = initialState();
+    const job = s.jobs.find((x) => x.slug === "wyszukiwarka-dokumentow")!;
+    const withCards = s.applications.filter((x) => x.jobId === job.id);
+    for (const row of comparisonRows(job.experienceAreas!, withCards))
+      expect(row.cells!.map((cell) => cell?.areaId)).toEqual(
+        job.experienceAreas!.map((area) => area.id),
+      );
+  });
+  it("invites an application without a project card once nextStages allows it", () => {
+    const s = as(initialState(), "employer-brightlabs");
+    const later = "2026-12-15T10:00:00.000Z";
+    const batch = {
+      type: "stage_many" as const,
+      stage: "interview_invited" as const,
+      items: [{ applicationId: "application-example", note: "Dobre discovery." }],
+    };
+    // Submitted cannot skip review; after review the same batch succeeds.
+    expect(() => transition(s, batch, later)).toThrow("nie jest dostępna");
+    const reviewed = transition(
+      s,
+      { type: "stage", applicationId: "application-example", stage: "reviewed", note: "" },
+      later,
+    );
+    const invited = transition(reviewed, batch, later);
+    const marek = invited.applications.find((x) => x.id === "application-example")!;
+    expect(marek.projectCard).toBeUndefined();
+    expect(marek.stage).toBe("interview_invited");
+    expect(marek.events.at(-1)?.note).toBe("Dobre discovery.");
+  });
+  it("links Moje oferty straight to the comparison only for jobs with experience areas", () => {
+    const jobs = initialState().jobs;
+    const withAreas = jobs.find((x) => x.experienceAreas)!;
+    const withoutAreas = jobs.find((x) => !x.experienceAreas)!;
+    expect(candidatesHref(withAreas)).toBe(`/app/kandydaci?oferta=${withAreas.id}&widok=tabela`);
+    expect(candidatesHref(withoutAreas)).toBe(`/app/kandydaci?oferta=${withoutAreas.id}`);
+  });
+  it("rejects project cards that do not match the job's experience areas", () => {
+    const s = initialState();
+    s.applications.find((x) => x.projectCard)!.projectCard![0].areaId = "unknown";
+    expect(stateSchema.safeParse(s).success).toBe(false);
   });
   it("only publishes own-company jobs and keeps submitted job snapshots unchanged", () => {
     const state = as(submitted(), "employer-brightlabs");

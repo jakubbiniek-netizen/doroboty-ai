@@ -7,10 +7,23 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormSelect } from "@/components/ui/form-select";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
-import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
+import {
+  currentPerson,
+  publishedJobs,
+  stageLabels,
+  MIN_APPLICATION_ANSWER_LENGTH,
+  comparisonUnavailableReason,
+  inStageGroup,
+  stageGroupCounts,
+  stageGroups,
+  type Application,
+  type StageGroup,
+} from "./model";
+import { ProjectTable } from "./project-table";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
@@ -410,18 +423,67 @@ export function ApplyPage() {
     </section>
   );
 }
+const stageGroupParams: Record<StageGroup, string> = {
+  decision: "do-decyzji",
+  process: "w-procesie",
+  closed: "zakonczone",
+  all: "wszyscy",
+};
+const stageGroupLabels: Record<StageGroup, string> = {
+  decision: "Do decyzji",
+  process: "W procesie",
+  closed: "Zakończone",
+  all: "Wszyscy",
+};
 export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
-  const [params] = useSearchParams();
-  const applications = state.applications.filter(
+  // Shown after clicking "Porównanie kandydatów" when the comparison is unavailable; cleared on job change.
+  const [comparisonHint, setComparisonHint] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const jobId = employer ? params.get("oferta") : null;
+  const job = jobId
+    ? state.jobs.find((x) => x.id === jobId && x.companyId === person.companyId)
+    : undefined;
+  const companyJobs = employer ? state.jobs.filter((x) => x.companyId === person.companyId) : [];
+  const unavailableReason = comparisonUnavailableReason(job);
+  const view = !unavailableReason && params.get("widok") === "tabela" ? "table" : "cards";
+  const group: StageGroup = employer
+    ? (stageGroups.find((x) => stageGroupParams[x] === params.get("etap")) ?? "decision")
+    : "all";
+  // Applications in scope for the chosen job (or all company jobs), before the stage and search filters.
+  const scoped = state.applications.filter((x) =>
+    employer
+      ? x.companyId === person.companyId && (!jobId || x.jobId === jobId)
+      : x.candidateId === person.id,
+  );
+  const counts = stageGroupCounts(scoped);
+  const applications = scoped.filter(
     (x) =>
-      (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
+      inStageGroup(x.stage, group) &&
       `${x.candidateName} ${x.jobTitle}`
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  function setParam(name: string, value: string | null) {
+    const updated = new URLSearchParams(params);
+    if (value) updated.set(name, value);
+    else updated.delete(name);
+    setParams(updated, { replace: true });
+  }
+  if (jobId && !job)
+    return (
+      <>
+        <PageTitle>Kandydaci</PageTitle>
+        <Empty>
+          <p className="mb-4">Nie znaleziono tej oferty w Twojej organizacji.</p>
+          <Link className={buttonVariants({ variant: "outline" })} to="/app/kandydaci">
+            Pokaż wszystkich kandydatów
+          </Link>
+        </Empty>
+      </>
+    );
   return (
     <>
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
@@ -430,9 +492,111 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
-      <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </Field>
+      {employer && (
+        <>
+          <div className="candidates-job">
+            <Field label="Oferta">
+              <FormSelect
+                id="candidates-job"
+                ariaLabel="Oferta"
+                value={jobId ?? ""}
+                options={[
+                  { value: "", label: "Wszystkie oferty" },
+                  ...companyJobs.map((x) => ({ value: x.id, label: x.title })),
+                ]}
+                onValueChange={(value) => {
+                  const updated = new URLSearchParams(params);
+                  if (value) updated.set("oferta", value);
+                  else updated.delete("oferta");
+                  // The comparison needs a job with experience areas; otherwise fall back to the list.
+                  const next = companyJobs.find((x) => x.id === value);
+                  if (comparisonUnavailableReason(next)) updated.delete("widok");
+                  setComparisonHint(null);
+                  setParams(updated, { replace: true });
+                }}
+              />
+            </Field>
+          </div>
+          <div className="view-switch-block">
+            <div className="view-switch" role="group" aria-label="Widok zgłoszeń">
+              <Button
+                size="sm"
+                variant={view === "cards" ? "default" : "outline"}
+                aria-pressed={view === "cards"}
+                onClick={() => setParam("widok", null)}
+              >
+                Lista zgłoszeń
+              </Button>
+              <Button
+                size="sm"
+                variant={view === "table" ? "default" : "outline"}
+                aria-pressed={view === "table"}
+                aria-describedby={comparisonHint ? "comparison-hint" : undefined}
+                onClick={() => {
+                  // Always enabled: without a comparable job it explains why and sends focus to "Oferta".
+                  if (unavailableReason) {
+                    setComparisonHint(unavailableReason);
+                    document.getElementById("candidates-job")?.focus();
+                  } else setParam("widok", "tabela");
+                }}
+              >
+                Porównanie kandydatów
+              </Button>
+            </div>
+            <p id="comparison-hint" role="status" className="comparison-hint">
+              {comparisonHint}
+            </p>
+            <p>
+              {view === "table"
+                ? "Co każdy kandydat zrobił sam w obszarach z ogłoszenia."
+                : "Podsumowanie zgłoszenia i Match Score."}
+            </p>
+          </div>
+          <div className="view-switch" role="group" aria-label="Etap zgłoszeń">
+            {stageGroups.map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={group === value ? "default" : "outline"}
+                aria-pressed={group === value}
+                onClick={() =>
+                  setParam("etap", value === "decision" ? null : stageGroupParams[value])
+                }
+              >
+                {`${stageGroupLabels[value]} (${counts[value]})`}
+              </Button>
+            ))}
+          </div>
+        </>
+      )}
+      {view === "table" && job ? (
+        <ProjectTable
+          job={job}
+          applications={scoped.filter((x) => inStageGroup(x.stage, group))}
+          totalCount={scoped.length}
+          groupLabel={stageGroupLabels[group]}
+        />
+      ) : (
+        <>
+          <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} />
+          </Field>
+          <ApplicationCards applications={applications} employer={employer} />
+        </>
+      )}
+    </>
+  );
+}
+function ApplicationCards({
+  applications,
+  employer,
+}: {
+  applications: Application[];
+  employer: boolean;
+}) {
+  const { state } = usePrototype();
+  return (
+    <>
       <div className="mt-6 space-y-4">
         {applications.length ? (
           applications.map((a) => (
