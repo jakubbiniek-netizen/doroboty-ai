@@ -1,0 +1,181 @@
+/*
+ * Project comparison table (host extension; no table exists in the v1 kit).
+ * Surface follows the prototype-panel recipe: card background, r24 (--gui-radius-m)
+ * and the existing edge contour. Specificity tags are descriptive text, not scores.
+ */
+.candidates-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gui-space-xs) var(--gui-space-m);
+}
+.view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gui-space-xs);
+  margin-bottom: var(--gui-space-m);
+}
+.project-table-section {
+  display: grid;
+  gap: var(--gui-space-s);
+}
+.project-table-status:empty {
+  display: none;
+}
+.project-table-status {
+  padding: var(--gui-space-s) var(--gui-space-m);
+  background: var(--gui-color-1-transparent);
+  border-radius: var(--gui-radius-s);
+}
+.project-table-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.project-table-scroll {
+  overflow-x: auto;
+  background: var(--card);
+  border-radius: var(--gui-radius-m);
+  box-shadow: var(--gui-edge-shadow);
+}
+.project-table-scroll:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 2px;
+}
+.project-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  font-size: var(--gui-text-xs);
+  line-height: 1.5;
+}
+.project-table caption {
+  padding: var(--gui-space-m) var(--gui-space-l) 0;
+  text-align: left;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: var(--gui-text-l);
+  line-height: 1.2;
+}
+.project-table th,
+.project-table td {
+  padding: var(--gui-space-s);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gui-neutral-4);
+}
+.project-table thead th {
+  font-weight: 600;
+  border-bottom-color: var(--foreground);
+}
+.project-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+/* Row hover is a reading aid only; the row itself is not clickable. */
+.project-table tbody tr:hover > * {
+  background: var(--gui-neutral-3);
+}
+.project-table tbody tr[data-selected] > * {
+  background: var(--gui-color-1-transparent);
+}
+.project-table-open {
+  margin-top: var(--gui-space-xxs);
+}
+.project-table-empty {
+  color: var(--gui-text-muted-accessible);
+}
+.invite-reasons {
+  display: grid;
+  gap: var(--gui-space-s);
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+.project-table .project-table-select {
+  width: 48px;
+  padding-left: var(--gui-space-l);
+}
+.project-table-person {
+  width: 240px;
+  font-weight: 400;
+}
+.project-table-name {
+  display: flex;
+  align-items: center;
+  gap: var(--gui-space-xxs);
+  font-size: var(--gui-text-s);
+  font-weight: 600;
+}
+.project-table-name a {
+  color: var(--gui-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-table-nda {
+  display: inline-flex;
+  align-items: center;
+}
+.project-table-project {
+  display: block;
+  margin-top: var(--gui-space-xxs);
+  color: var(--gui-text-muted-accessible);
+}
+/* Wrapper only: the pill itself is the shared .record-stage recipe from records.css. */
+.project-table-stage {
+  display: block;
+  margin-top: var(--gui-space-xs);
+}
+.project-table-question {
+  display: block;
+  margin-top: var(--gui-space-xs);
+}
+.project-table-question-label {
+  display: block;
+  font-weight: 600;
+}
+.project-table-summary {
+  margin-top: var(--gui-space-xxs);
+}
+.project-table-gap {
+  display: inline-block;
+  margin-top: var(--gui-space-xxs);
+  padding: 0 var(--gui-space-xxs);
+  border: 1px dashed var(--foreground);
+  border-radius: var(--gui-radius-xs);
+}
+.project-table-note {
+  color: var(--gui-text-muted-accessible);
+  font-size: var(--gui-text-xs);
+}
+.specificity-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gui-space-xxs);
+  padding: 0 var(--gui-space-xxs);
+  border: 1px solid var(--foreground);
+  border-radius: var(--gui-radius-xs);
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.specificity-tag[data-specificity="none"] {
+  border-color: var(--gui-neutral-6);
+  color: var(--gui-text-muted-accessible);
+  font-weight: 400;
+}
+.specificity-mark {
+  letter-spacing: 1px;
+}
+@media (max-width: 850px) {
+  .project-table-person {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 180px;
+    background: var(--card);
+  }
+  .project-table-actions {
+    justify-content: flex-start;
+  }
+}

@@ -19,6 +19,10 @@ This is the receiving application's component map, checked against the implement
 | Mobile filter surface                 | [ResponsivePanel](../../src/components/responsive-panel.tsx)                     | `title`, `description`, `children`, `resultCount`; inline above 850px, named Base UI dialog at <=850px. Search remains outside.                                                     |
 | Successful submission decoration      | [ConfettiBurst](../../src/components/confetti-burst.tsx)                         | `origin: { x: number; y: number } \| null` in viewport CSS pixels; one decorative burst per mount. See below.                                                                       |
 
+| Compare applications to one job | [ProjectTable](../../src/features/prototype/project-table.tsx) | `job` with `experienceAreas`, `applications` with `projectCard`; see [ProjectTable](#projecttable). |
+| Describe project specificity | [SpecificityTag](../../src/features/prototype/specificity-tag.tsx) | `value: "concrete" \| "partial" \| "general" \| "none"`; descriptive text label, not a score. |
+| Confirmation with optional fields | [ConfirmDialog](../../src/components/confirm-dialog.tsx) | `title`, `description`, `onConfirm`, `pending`, optional `error`, `label`, `actionVariant` (`destructive` default), `children`, `finalFocus`. |
+
 Do not create another job card, score badge, return link or file-row family for a new route. Reuse the composition and document genuinely missing semantics before adding a variant.
 
 ## BackLink
@@ -54,6 +58,20 @@ The portal renders 30 deterministic particles in the existing pink/yellow/ink pa
 
 The application owns success semantics: run the existing submit operation first, guard against repeats, show “Wysłano!” and disable editing/actions briefly, then redirect after 900ms. One live status region carries draft/success messages; animation is never the only confirmation. Errors, draft saves and existing-record visits do not celebrate. The owner skips decoration and delay with reduced motion; CSS also hides an active burst if that preference changes. Clear the redirect timer when leaving the page. Do not attach this behavior to generic Button clicks, infer persistence success beyond the local operation, or add a remote asset/dependency.
 
+## ProjectTable
+
+Host extension: the v1 kit has no table. Route: `/#/app/kandydaci?oferta=:id&widok=tabela`, reached through the Karty / Tabela projektów switch (buttons with `aria-pressed`, C05 behavior; the URL owns the view). The surface reuses the `prototype-panel` recipe: card background, `--gui-radius-m` and `--gui-edge-shadow`, with an ink rule under the header row and neutral row separators.
+
+- Stage segments (cards and table, whenever a job is selected): "Do decyzji (n) · W procesie (n) · Zakończone (n) · Wszyscy (n)" as a second `aria-pressed` button group (C05 behavior), with the state in `&etap=` (`w-procesie`, `zakonczone`, `wszyscy`; no parameter means the default `Do decyzji`). Groups come from `stageGroupStages` in the model: decision = submitted + reviewed, process = interview_invited + first_conversation_held + continued, closed = hired + rejected. Withdrawn appears only under "Wszyscy". Counts ignore the card search query. An empty segment keeps the table header and shows "Brak zgłoszeń w „…”".
+- Anatomy: semantic `<table>` with a serif `<caption>`, `scope="col"` area headers and a `scope="row"` candidate cell. The candidate cell contains the candidate name as a native React Router link to the existing detail, an NDA lock icon with screen-reader text, the stage as the shared `.record-stage` pill (the same element as in the application detail header, no table-specific style), a "Zobacz zgłoszenie →" link styled with the Button `link` variant at `xs` size (accessible name "Zobacz zgłoszenie: [name]"; decorative arrow hidden), and the one prepared interview question.
+- Row hover: `--gui-neutral-3` background as a reading aid. The row is not a click target, because it contains links and possibly a checkbox. The selected row's pink background takes precedence.
+- Area cell: SpecificityTag, then a role → effect excerpt (about 90 characters per part; the arrow is hidden from assistive technology and replaced by the text "Efekt:"), an optional dashed `gap` note labelled for screen readers as "Brak w opisie", and the project, or "Projekt objęty NDA".
+- Selection: a Base UI Checkbox is rendered only in rows where `nextStages` allows `interview_invited`. Other rows keep an empty selection cell of the same width; there are no disabled checkboxes. "Zaproś na rozmowę (N)" opens ConfirmDialog with one required "Dlaczego [imię]?" field per selected person, in a list that scrolls at 50vh. Missing reasons are marked `aria-invalid`, named in the dialog error and focused. Success runs one atomic `stage_many` transition with a note per application, clears the selection and moves focus (`finalFocus`) to a `role="status"` message that ends with "Znajdziesz ich w »W procesie«" ("to zgłoszenie" for one person). The message stays visible after the invited rows leave the current segment. Cancel and Escape return focus to the trigger.
+- Responsive: the table keeps a 960px minimum inside a focusable, named horizontal scroll region. At <=850px the candidate column stays sticky and actions align to the start. The page itself never scrolls horizontally (checked at 375px).
+- A fixed note under the table says that tags and questions are prepared scenario data, not AI model output.
+
+SpecificityTag uses a white fill, a 1px ink border, `--gui-radius-xs`, 600 weight and a dot mark (●●● / ●●○ / ●○○). It has no colour scale, no percentage and no pill shape, so it cannot be read as MatchScore. `none` ("Nie robił(a)") is an honest declaration: a neutral grey border and regular weight, never error colours, and visually distinct from `general`.
+
 ## Style ownership
 
 | Owner                                                | Scope                                                                         |
@@ -62,6 +80,7 @@ The application owns success semantics: run the existing submit operation first,
 | [poster-people.css](../../src/app/poster-people.css) | Shared host typography, facts, BackLink and decorative confetti.              |
 | [records.css](../../src/app/records.css)             | Record-sheet/timeline/file-row recipes and recruiting geometry.               |
 | [application.css](../../src/app/application.css)     | Candidate application layout, disclosure, form spacing and successful button. |
+| [project-table.css](../../src/app/project-table.css) | Candidate filter notice, view switch, ProjectTable and SpecificityTag.        |
 | [interactions.css](../../src/app/interactions.css)   | Shared enabled/disabled cursor and hover contract.                            |
 | [marketplace.css](../../src/app/marketplace.css)     | React/Base UI source adaptations and offer action separation.                 |
 

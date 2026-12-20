@@ -193,6 +193,34 @@
       "publishedAt": "2026-09-08T09:00:00.000Z",
       "expiryAt": "2026-11-08T23:59:59.000Z",
       "verificationStatus": "editorial"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "slug": "wyszukiwarka-dokumentow",
+      "companyId": "10000000-0000-4000-8000-000000000001",
+      "title": "Wyszukiwarka dokumentów",
+      "summary": "Rozwijaj wyszukiwarkę dokumentów w istniejącym systemie zespołu BrightLabs.",
+      "description": "Warszawa, hybrydowo. B2B: 18 000–25 000 zł netto + VAT miesięcznie.\n\nBrightLabs rozwija wyszukiwarkę dokumentów, które zmieniają się codziennie.\n\n### Trzy obszary doświadczenia\n\n1. Aktualizacja indeksu, gdy dokumenty zmieniają się codziennie.\n2. Ocena jakości wyszukiwania - kiedy wynik jest „dobry”?\n3. Integracja z API zespołu - wyszukiwarka w istniejącym systemie.\n\nW zgłoszeniu opisz po jednym projekcie dla każdego obszaru: swoją rolę i efekt. Jeśli czegoś nie robiłeś(-aś), napisz to wprost.",
+      "category": "build",
+      "function": "engineering",
+      "remoteStatus": "hybrid",
+      "locations": ["Warszawa"],
+      "seniority": "mid",
+      "contract": "b2b",
+      "salaryMin": 18000,
+      "salaryMax": 25000,
+      "salaryCurrency": "PLN",
+      "salaryPeriod": "month",
+      "salaryKind": "net",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-01T09:00:00.000Z",
+      "expiryAt": "2027-02-01T23:59:59.000Z",
+      "verificationStatus": "employer_verified",
+      "experienceAreas": [
+        { "id": "indeks", "label": "Aktualizacja indeksu, gdy dokumenty zmieniają się codziennie" },
+        { "id": "jakosc", "label": "Ocena jakości wyszukiwania - kiedy wynik jest „dobry”?" },
+        { "id": "api", "label": "Integracja z API zespołu - wyszukiwarka w istniejącym systemie" }
+      ]
     }
   ]
 }

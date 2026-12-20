@@ -17,10 +17,18 @@ import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
 
+function applicationCount(count: number) {
+  const tens = count % 100;
+  const units = count % 10;
+  if (count === 1) return "1 aplikacja";
+  if (units >= 2 && units <= 4 && (tens < 12 || tens > 14)) return `${count} aplikacje`;
+  return `${count} aplikacji`;
+}
 export function EmployerJobs() {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const jobs = state.jobs.filter((x) => x.companyId === person.companyId);
+  const countFor = (jobId: string) => state.applications.filter((x) => x.jobId === jobId).length;
   return (
     <>
       <PageTitle
@@ -45,8 +53,14 @@ export function EmployerJobs() {
                     {job.title}
                   </Link>
                   <p className="mt-3 text-muted-foreground">
-                    {state.applications.filter((x) => x.jobId === job.id).length} aplikacji ·{" "}
-                    {job.publicationStatus === "published" ? "Opublikowana" : "Szkic"}
+                    <Link
+                      className="text-[var(--gui-link)] underline underline-offset-4"
+                      to={`/app/kandydaci?oferta=${job.id}`}
+                      aria-label={`${applicationCount(countFor(job.id))} do oferty ${job.title}`}
+                    >
+                      {applicationCount(countFor(job.id))}
+                    </Link>{" "}
+                    · {job.publicationStatus === "published" ? "Opublikowana" : "Szkic"}
                   </p>
                 </div>
                 <Link
@@ -97,6 +111,8 @@ export function EmployerJobEditor() {
       description,
       sourceBrief: source,
       generatedDescription: generated,
+      // The editor has no area controls; keep areas approved for an existing job.
+      experienceAreas: existing?.experienceAreas,
       category: data.get("category"),
       function: data.get("function"),
       remoteStatus: data.get("remoteStatus"),

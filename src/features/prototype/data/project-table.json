@@ -1,0 +1,163 @@
+{
+  "_note": "FIKCJA - case AI Product Heroes. Znaczniki, braki i pytania to przygotowana symulacja, nie wynik modelu AI. Źródło: case-forge-dane-tabela-projektow.json.",
+  "jobId": "20000000-0000-4000-8000-000000000007",
+  "applications": [
+    {
+      "candidateId": "candidate-kuba-kowalczyk",
+      "interviewQuestion": "Jak współpracowałeś z osobą od API i co musiałeś od niej dostać?",
+      "projectCard": [
+        {
+          "areaId": "indeks",
+          "project": "Wyszukiwarka w dokumentach wewnętrznych klienta; kilkanaście osób korzystało z niej codziennie.",
+          "role": "Sam ustaliłem, jak aktualizować indeks po zmianach dokumentów, i napisałem ten komponent. API przygotowała inna osoba.",
+          "effect": "Indeks aktualizuje się po każdej zmianie, bez ręcznego przebudowania.",
+          "learned": "Na początku przebudowywałem cały indeks - dziś od razu zrobiłbym aktualizację przyrostową.",
+          "nda": false,
+          "specificity": "concrete"
+        },
+        {
+          "areaId": "jakosc",
+          "project": "Ten sam projekt.",
+          "role": "Sam przygotowałem zestaw testów ewaluacji i ustaliłem, co uznajemy za gorszy wynik.",
+          "effect": "Test wyglądał dobrze, a odpowiedź była bezużyteczna dla człowieka - zmieniłem kryteria na pytania, które ludzie naprawdę zadają.",
+          "learned": "Nie ma jednej uniwersalnej liczby; najpierw trzeba poznać pytania użytkowników.",
+          "nda": false,
+          "specificity": "concrete"
+        },
+        {
+          "areaId": "api",
+          "project": "Brak własnego projektu.",
+          "role": "Nie robiłem. Mój komponent był integrowany z API zespołu, ale API przygotowała inna osoba.",
+          "effect": "-",
+          "nda": false,
+          "specificity": "none"
+        }
+      ]
+    },
+    {
+      "candidateId": "candidate-bartek-cieslak",
+      "interviewQuestion": "Kto ustalał kryteria jakości i jak sprawdzaliście, że wyszukiwarka pomaga zespołowi obsługi?",
+      "projectCard": [
+        {
+          "areaId": "indeks",
+          "project": "Wyszukiwarka w dokumentach wewnętrznych dużego banku, dla zespołu obsługi klienta.",
+          "role": "Przejąłem aktualizację indeksu po poprzedniej osobie i przepisałem ją na aktualizację przyrostową. Wdrożenie robił zespół infrastruktury.",
+          "effect": "Pełna aktualizacja trwała kilka dni, teraz zmiany są w wyszukiwarce następnego dnia.",
+          "nda": true,
+          "specificity": "concrete",
+          "gap": "brak skali"
+        },
+        {
+          "areaId": "jakosc",
+          "project": "Ten sam projekt.",
+          "role": "Kryteria jakości ustalał zespół, ja liczyłem wyniki na zestawie testowym.",
+          "effect": "Nie mam danych o efekcie.",
+          "nda": true,
+          "specificity": "partial",
+          "gap": "brak efektu"
+        },
+        {
+          "areaId": "api",
+          "project": "Ten sam projekt.",
+          "role": "Sam podłączyłem wyszukiwarkę do wewnętrznego API systemu obsługi klienta.",
+          "effect": "Kilkaset zapytań dziennie z systemu obsługi.",
+          "nda": true,
+          "specificity": "concrete"
+        }
+      ]
+    },
+    {
+      "candidateId": "candidate-marta-wojcik",
+      "interviewQuestion": "Którą integrację zrobiłaś sama od początku do końca i co z niej wynikło?",
+      "projectCard": [
+        {
+          "areaId": "indeks",
+          "project": "Baza wiedzy dla działu sprzedaży.",
+          "role": "Współtworzyłam harmonogram aktualizacji.",
+          "effect": "Aktualizacje szły regularnie.",
+          "nda": false,
+          "specificity": "partial",
+          "gap": "nie widać, co zrobiła sama"
+        },
+        {
+          "areaId": "jakosc",
+          "project": "Ten sam projekt.",
+          "role": "Sama przygotowałam 120 pytań testowych zebranych od użytkowników.",
+          "effect": "Zespół używa ich do dziś przy każdej zmianie.",
+          "nda": false,
+          "specificity": "concrete"
+        },
+        {
+          "areaId": "api",
+          "project": "Różne projekty.",
+          "role": "Integracje z różnymi systemami.",
+          "effect": "Sprawne działanie integracji.",
+          "nda": false,
+          "specificity": "general"
+        }
+      ]
+    },
+    {
+      "candidateId": "candidate-natalia-nowicka",
+      "interviewQuestion": "Jak sprawdzałaś, że wyszukiwarka zwraca dobre wyniki? Kto z niej korzystał?",
+      "projectCard": [
+        {
+          "areaId": "indeks",
+          "project": "Wyszukiwarka dokumentów.",
+          "role": "Pracowałam przy wyszukiwarce.",
+          "effect": "Wyszukiwarka działała.",
+          "nda": false,
+          "specificity": "general"
+        },
+        {
+          "areaId": "jakosc",
+          "project": "Ten sam projekt.",
+          "role": "Przygotowałam demo i prompty na prezentację dla klienta.",
+          "effect": "Klient był zadowolony z prezentacji.",
+          "nda": false,
+          "specificity": "partial",
+          "gap": "brak opisu, jak mierzono jakość"
+        },
+        {
+          "areaId": "api",
+          "project": "Ten sam projekt.",
+          "role": "Nie robiłam - pipeline robiła inna osoba.",
+          "effect": "-",
+          "nda": false,
+          "specificity": "none"
+        }
+      ]
+    },
+    {
+      "candidateId": "candidate-piotr-zajac",
+      "interviewQuestion": "Po czym poznawałeś, że odpowiedź chatbota jest dobra, i co wtedy zmieniałeś?",
+      "projectCard": [
+        {
+          "areaId": "indeks",
+          "project": "Brak własnego projektu.",
+          "role": "Nie robiłem; najbliższe: porządkowanie bazy wiedzy przed wdrożeniem chatbota.",
+          "effect": "-",
+          "nda": false,
+          "specificity": "none"
+        },
+        {
+          "areaId": "jakosc",
+          "project": "Chatbot obsługi klienta.",
+          "role": "Dbałem o jakość odpowiedzi.",
+          "effect": "Lepsze odpowiedzi chatbota.",
+          "nda": false,
+          "specificity": "general"
+        },
+        {
+          "areaId": "api",
+          "project": "Chatbot obsługi klienta.",
+          "role": "Zintegrowałem chatbota z CRM.",
+          "effect": "Chatbot widzi historię klienta.",
+          "nda": false,
+          "specificity": "partial",
+          "gap": "brak skali"
+        }
+      ]
+    }
+  ]
+}

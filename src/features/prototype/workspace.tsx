@@ -10,7 +10,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
-import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
+import {
+  currentPerson,
+  publishedJobs,
+  stageLabels,
+  MIN_APPLICATION_ANSWER_LENGTH,
+  inStageGroup,
+  stageGroups,
+  type Application,
+  type StageGroup,
+} from "./model";
+import { ProjectTable } from "./project-table";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
@@ -410,18 +420,62 @@ export function ApplyPage() {
     </section>
   );
 }
+const stageGroupParams: Record<StageGroup, string> = {
+  decision: "do-decyzji",
+  process: "w-procesie",
+  closed: "zakonczone",
+  all: "wszyscy",
+};
+const stageGroupLabels: Record<StageGroup, string> = {
+  decision: "Do decyzji",
+  process: "W procesie",
+  closed: "Zakończone",
+  all: "Wszyscy",
+};
 export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const jobId = employer ? params.get("oferta") : null;
+  const job = jobId
+    ? state.jobs.find((x) => x.id === jobId && x.companyId === person.companyId)
+    : undefined;
+  const tableAvailable = Boolean(job?.experienceAreas);
+  const view = tableAvailable && params.get("widok") === "tabela" ? "table" : "cards";
+  const group: StageGroup = job
+    ? (stageGroups.find((x) => stageGroupParams[x] === params.get("etap")) ?? "decision")
+    : "all";
+  const jobApplications = job
+    ? state.applications.filter((x) => x.jobId === job.id && x.companyId === person.companyId)
+    : [];
   const applications = state.applications.filter(
     (x) =>
       (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
+      (!jobId || x.jobId === jobId) &&
+      inStageGroup(x.stage, group) &&
       `${x.candidateName} ${x.jobTitle}`
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  function setParam(name: string, value: string | null) {
+    const updated = new URLSearchParams(params);
+    if (value) updated.set(name, value);
+    else updated.delete(name);
+    setParams(updated, { replace: true });
+  }
+  if (jobId && !job)
+    return (
+      <>
+        <PageTitle>Kandydaci</PageTitle>
+        <Empty>
+          <p className="mb-4">Nie znaleziono tej oferty w Twojej organizacji.</p>
+          <Link className={buttonVariants({ variant: "outline" })} to="/app/kandydaci">
+            Pokaż wszystkich kandydatów
+          </Link>
+        </Empty>
+      </>
+    );
   return (
     <>
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
@@ -430,9 +484,80 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
-      <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </Field>
+      {job && (
+        <div className="prototype-notice candidates-filter">
+          <p>
+            Zgłoszenia do oferty: <strong>{job.title}</strong>
+          </p>
+          <Link className="text-[var(--gui-link)] underline underline-offset-4" to="/app/kandydaci">
+            Pokaż wszystkich kandydatów
+          </Link>
+        </div>
+      )}
+      {tableAvailable && (
+        <div className="view-switch" role="group" aria-label="Widok zgłoszeń">
+          {(
+            [
+              ["cards", "Karty"],
+              ["table", "Tabela projektów"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              size="sm"
+              variant={view === value ? "default" : "outline"}
+              aria-pressed={view === value}
+              onClick={() => setParam("widok", value === "table" ? "tabela" : null)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+      {job && (
+        <div className="view-switch" role="group" aria-label="Etap zgłoszeń">
+          {stageGroups.map((value) => (
+            <Button
+              key={value}
+              size="sm"
+              variant={group === value ? "default" : "outline"}
+              aria-pressed={group === value}
+              onClick={() =>
+                setParam("etap", value === "decision" ? null : stageGroupParams[value])
+              }
+            >
+              {`${stageGroupLabels[value]} (${jobApplications.filter((x) => inStageGroup(x.stage, value)).length})`}
+            </Button>
+          ))}
+        </div>
+      )}
+      {view === "table" && job ? (
+        <ProjectTable
+          job={job}
+          applications={jobApplications.filter((x) => inStageGroup(x.stage, group))}
+          groupLabel={stageGroupLabels[group]}
+        />
+      ) : (
+        <>
+          <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} />
+          </Field>
+          <ApplicationCards applications={applications} employer={employer} />
+        </>
+      )}
+    </>
+  );
+}
+function ApplicationCards({
+  applications,
+  employer,
+}: {
+  applications: Application[];
+  employer: boolean;
+}) {
+  const { state } = usePrototype();
+  return (
+    <>
       <div className="mt-6 space-y-4">
         {applications.length ? (
           applications.map((a) => (
