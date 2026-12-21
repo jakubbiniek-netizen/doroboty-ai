@@ -14,6 +14,8 @@ import {
   Settings,
   LayoutDashboard,
 } from "lucide-react";
+import { capturePageview } from "@/features/analytics/posthog";
+import { isPrivateRoute } from "@/features/analytics/privacy";
 import { BrandMark } from "@/features/public/brand-mark";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { currentPerson } from "./model";
@@ -82,6 +84,7 @@ export function Shell() {
       lastPath.current = pathname;
     }
   }, [pathname, clearError]);
+  useEffect(() => capturePageview(), [pathname]);
   const nav =
     person?.role === "employer"
       ? employerNav
@@ -105,7 +108,10 @@ export function Shell() {
           {error}
         </p>
       )}
-      <div key={`${state.activePersonId}:${pathname}`}>
+      <div
+        key={`${state.activePersonId}:${pathname}`}
+        className={isPrivateRoute(pathname) ? "ph-no-capture" : undefined}
+      >
         <Outlet />
       </div>
     </>
@@ -150,7 +156,7 @@ export function Shell() {
               <BrandMark />
               DoRoboty.ai
             </Link>
-            <div className="workspace-label">
+            <div className="workspace-label ph-no-capture">
               <span className="workspace-avatar">{person.name[0]}</span>
               <div>
                 <strong>{person.name}</strong>
@@ -195,7 +201,9 @@ export function Shell() {
                     ? "Strefa pracodawcy"
                     : "Case study"}
               </span>
-              <Link to="/auth/sign-in">{person.name}</Link>
+              <Link className="ph-no-capture" to="/auth/sign-in">
+                {person.name}
+              </Link>
             </div>
             <main id="main" ref={main} tabIndex={-1} className="main-content outline-none">
               {content}

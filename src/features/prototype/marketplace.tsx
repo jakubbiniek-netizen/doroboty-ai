@@ -174,7 +174,7 @@ export function JobsPage() {
           </div>
           <form
             key={`${filters.query ?? ""}:${filters.location ?? ""}`}
-            className="pp-search-form"
+            className="pp-search-form ph-no-capture"
             onSubmit={search}
           >
             <label className="pp-search-field">
@@ -275,7 +275,7 @@ export function JobsPage() {
             </div>
           </div>
           {Object.entries(filters).some(([k, v]) => k !== "page" && v) && (
-            <div className="pp-active-filters">
+            <div className="pp-active-filters ph-no-capture">
               {Object.entries(filters)
                 .filter(([k, v]) => k !== "page" && v)
                 .map(([key, value]) => (

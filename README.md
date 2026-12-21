@@ -42,7 +42,7 @@ To distribute a baseline participant package, run npm run package:participant --
 
 ## Release on Netlify
 
-The participant prototype is hosted on Netlify (Free plan, credit-based with a hard limit: when monthly credits run out the site is paused until the next billing cycle). [netlify.toml](netlify.toml) builds with `npm run build`, publishes `dist/` and pins Node 26. No environment variables or secrets are needed.
+The participant prototype is hosted on Netlify (Free plan, credit-based with a hard limit: when monthly credits run out the site is paused until the next billing cycle). [netlify.toml](netlify.toml) builds with `npm run build`, publishes `dist/` and pins Node 26. No secrets are needed. PostHog analytics is optional: set `VITE_PUBLIC_POSTHOG_TOKEN` (project token) and `VITE_PUBLIC_POSTHOG_HOST` (for example `https://eu.i.posthog.com`) in Netlify for the Production context only, then redeploy, because Vite reads them at build time. The project token is visible in the published JavaScript by design; never use a personal API key here. If either variable is missing, PostHog does not start.
 
 1. Merge to `main` only after the GitHub CI run for that commit is green. `main` is the Netlify production branch; do not publish other branches to production.
 2. Netlify builds and publishes the commit. Each production deploy costs credits; pull request Deploy Previews and rollbacks do not. Batch changes rather than deploying every small fix.
@@ -68,4 +68,4 @@ Use the production URL in a private browser window (no existing local data):
 3. If credits are exhausted or Netlify is unavailable, tell participants on the course channel to run the prototype locally: `npm ci`, then `npm run dev`, then open http://127.0.0.1:3001. Their browser data from the hosted version stays tied to that address; they can export it once the site is back.
 4. After recovery, run the smoke check and note what happened in docs/learnings/.
 
-Participants report problems on the course channel with a screenshot, the page address and, if useful, an exported scenario file (synthetic data only). There is no automatic error collection by design: the prototype makes no external requests.
+Participants report problems on the course channel with a screenshot, the page address and, if useful, an exported scenario file (synthetic data only). There is no automatic error collection by design. The only external requests are optional PostHog pageviews and clicks (FEATURES.md, SYS-03).

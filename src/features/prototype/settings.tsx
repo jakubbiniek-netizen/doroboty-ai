@@ -138,6 +138,12 @@ export function PrivacyPage() {
           scenariusz, w tym notatki.
         </p>
         <p>
+          Wersja opublikowana w internecie może używać narzędzia PostHog do statystyk: zbiera
+          odwiedzane ekrany, kliknięcia w częściach bez prywatnych danych oraz podstawowe informacje
+          o przeglądarce i urządzeniu. Zapisuje w przeglądarce anonimowy identyfikator, także w
+          pliku cookie. Nie nagrywamy sesji ani nie zbieramy treści wpisywanych w formularzach.
+        </p>
+        <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
         </p>

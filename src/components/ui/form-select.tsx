@@ -64,7 +64,7 @@ export function FormSelect({
         <SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full", triggerClassName)}>
           <SelectValue placeholder={placeholder}>{selectedLabel}</SelectValue>
         </SelectTrigger>
-        <SelectContent align="start">
+        <SelectContent align="start" className="ph-no-capture">
           {options.map((option) => (
             <SelectItem key={option.value || "__all"} value={option.value}>
               {option.label}
