@@ -10,6 +10,8 @@ export function downloadText(name: string, text: string, type = "application/jso
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  // Added to <body>, outside the page container that Autocapture skips.
+  a.className = "ph-no-capture";
   document.body.append(a);
   a.click();
   a.remove();
@@ -136,6 +138,14 @@ export function PrivacyPage() {
           Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie wysyła
           ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
           scenariusz, w tym notatki.
+        </p>
+        <p>
+          Wersja opublikowana w internecie może używać narzędzia PostHog do statystyk: zbiera
+          odwiedzane ekrany, kliknięcia w częściach bez prywatnych danych oraz podstawowe informacje
+          o przeglądarce i urządzeniu. Zapisuje w przeglądarce anonimowy identyfikator, także w
+          pliku cookie. Nie nagrywamy sesji i nie zbieramy treści aplikacji, CV, notatek ani danych
+          kandydatów. W statystykach kliknięć mogą się pojawić nazwy i lokalizacje opublikowanych
+          ofert oraz nazwy firm, także te wpisane przez Ciebie.
         </p>
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane

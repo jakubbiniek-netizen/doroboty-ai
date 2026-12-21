@@ -45,7 +45,7 @@ export function ConfirmDialog({
         if (!pending) onOpenChange(value);
       }}
     >
-      <AlertDialogContent finalFocus={finalFocus}>
+      <AlertDialogContent className="ph-no-capture" finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
