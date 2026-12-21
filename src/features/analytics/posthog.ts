@@ -8,6 +8,8 @@ export function startAnalytics() {
   if (!token || !host) return;
   posthog.init(token, {
     api_host: host,
+    // Nothing is kept in cookies or browser storage; each page load counts as a new anonymous visitor.
+    persistence: "memory",
     autocapture: true,
     rageclick: false,
     // Sent from the Shell instead: PostHog's own tracking would also count every filter change.

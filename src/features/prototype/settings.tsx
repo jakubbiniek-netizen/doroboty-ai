@@ -142,10 +142,10 @@ export function PrivacyPage() {
         <p>
           Wersja opublikowana w internecie może używać narzędzia PostHog do statystyk: zbiera
           odwiedzane ekrany, kliknięcia w częściach bez prywatnych danych oraz podstawowe informacje
-          o przeglądarce i urządzeniu. Zapisuje w przeglądarce anonimowy identyfikator, także w
-          pliku cookie. Nie nagrywamy sesji i nie zbieramy treści aplikacji, CV, notatek ani danych
-          kandydatów. W statystykach kliknięć mogą się pojawić nazwy i lokalizacje opublikowanych
-          ofert oraz nazwy firm, także te wpisane przez Ciebie.
+          o przeglądarce i urządzeniu. Na podstawie adresu IP ustala też przybliżoną lokalizację.
+          Nie nagrywamy sesji i nie zbieramy treści aplikacji, CV, notatek ani danych kandydatów. W
+          statystykach kliknięć mogą się pojawić nazwy i lokalizacje opublikowanych ofert oraz nazwy
+          firm, także te wpisane przez Ciebie.
         </p>
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane

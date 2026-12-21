@@ -45,6 +45,13 @@ test("PostHog gets the home click and one pageview per screen", async ({ page })
   await page.getByRole("link", { name: /strona główna/ }).click();
   await expect.poll(sent.pageviews, { timeout: 10_000 }).toEqual(["/#/", "/#/oferty", "/#/"]);
   expect(sent.clicks()[0].$el_text).toBe("Zobacz oferty");
+  // PostHog keeps its anonymous ID in memory only.
+  expect(await page.context().cookies()).toEqual([]);
+  const keys = await page.evaluate(() => [
+    ...Object.keys(localStorage),
+    ...Object.keys(sessionStorage),
+  ]);
+  expect(keys.filter((key) => /^ph_|posthog/i.test(key))).toEqual([]);
   expect(sent.text()).not.toContain(SECRET);
 });
 

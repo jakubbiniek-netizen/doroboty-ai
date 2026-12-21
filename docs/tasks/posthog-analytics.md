@@ -17,6 +17,7 @@ See pageviews and the home page "Zobacz oferty" click (Autocapture) in PostHog o
 - `before_send` removes query strings and record IDs from every address, including link targets in clicked elements. Offer and company slugs are kept, so other text typed after `/oferty/` or `/firmy/` is sent. It also drops all events except `$pageview` and `$autocapture`.
 - Remote config is off, so PostHog project settings cannot enable other collection. Their Autocapture switch has no effect either; change it in code.
 - All events have `$pathname` `/`; the screen is in `$current_url`.
+- `persistence: "memory"`: PostHog keeps nothing in the browser (owner decision, 2026-12-21). Each page load counts as a new person and session, so unique and returning visitor numbers are not meaningful; pageviews and clicks are.
 
 ## Validation
 
@@ -33,4 +34,16 @@ An independent review of PR #1 found no leak of candidate data. Fixed after it: 
 
 Added [browser tests](../../tests/e2e/analytics.spec.ts) that use a separate build with a fake token and intercept all PostHog requests. All three pass locally in Edge; the Edge processes hung on shutdown after the tests, so the full suite was left to CI (Chromium).
 
-Open for the owner: whether PostHog stores visitor IP addresses (project setting, not mentioned on the privacy page) and whether cookie consent is needed.
+## Production check and in-memory identity
+
+2026-12-21, after PR #1 was merged: the owner confirmed Pageview and "Zobacz oferty" (Autocapture) from production in the real PostHog project (EU). Its events contained an approximate location derived from the IP address and no IP property.
+
+Follow-up on `feat/posthog-bez-zapisu`: PostHog identity is in memory only, and the privacy page mentions the approximate location instead of the identifier and cookie.
+
+- Test build with a fake token and a local stand-in for PostHog, in the desktop app browser: `$pageview` and the "Zobacz oferty" `$autocapture` arrived; cookies, localStorage and sessionStorage had no PostHog entries. Two short-lived localStorage probes (`__mplssupport__` and `test`, no identifier) were written at start and were gone afterwards.
+- Entries saved by the first production version are not removed or used by this one. They stay in browsers that visited it until site data is cleared.
+- format:check, lint, typecheck, unit tests (58/58) and build pass.
+- The home click browser test now also asserts that no PostHog cookie or storage entry exists. It has not run yet: Edge and Chrome did not start under Playwright on this machine, so it is left to CI on the pull request.
+- Not checked: this version on production.
+
+Open for the owner: whether this setup still needs consent or other legal wording.
