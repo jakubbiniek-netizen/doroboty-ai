@@ -420,7 +420,7 @@ export function JobPage() {
               {person?.role === "candidate" ? (
                 <>
                   <Link
-                    className={buttonVariants()}
+                    className={cn(buttonVariants(), submitted && "ph-no-capture")}
                     to={submitted ? `/app/aplikacje/${submitted.id}` : `/aplikuj/${job.slug}`}
                   >
                     {submitted ? "Zobacz swoją aplikację" : "Aplikuj"}

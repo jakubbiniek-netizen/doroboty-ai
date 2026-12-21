@@ -12,9 +12,22 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run preview -- --port 3106",
-    url: "http://127.0.0.1:3106",
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "npm run preview -- --port 3106",
+      url: "http://127.0.0.1:3106",
+      reuseExistingServer: false,
+    },
+    {
+      // Separate build with a fake PostHog token; analytics.spec.ts intercepts every request to /ph.
+      command:
+        "npx vite build --outDir artifacts/analytics-dist --emptyOutDir && npx vite preview --outDir artifacts/analytics-dist --host 127.0.0.1 --port 3109 --strictPort",
+      url: "http://127.0.0.1:3109",
+      reuseExistingServer: false,
+      env: {
+        VITE_PUBLIC_POSTHOG_TOKEN: "phc_test",
+        VITE_PUBLIC_POSTHOG_HOST: "http://127.0.0.1:3109/ph",
+      },
+    },
+  ],
 });

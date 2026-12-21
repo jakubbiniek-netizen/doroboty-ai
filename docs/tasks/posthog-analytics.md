@@ -13,8 +13,8 @@ See pageviews and the home page "Zobacz oferty" click (Autocapture) in PostHog o
 
 - Routes are private unless listed in `publicRoutes` ([privacy.ts](../../src/features/analytics/privacy.ts)). The Shell puts `ph-no-capture` on the page container, so a new screen is skipped until someone lists it as public.
 - Dialogs and select lists render outside that container, so ConfirmDialog and FormSelect carry the class themselves.
-- HashRouter keeps the route in the URL hash. PostHog's `history_change` ignores the hash and its hash option would count every filter change, so the Shell sends `$pageview` when the route path changes.
-- `before_send` removes query strings and record IDs from every address, including link targets in clicked elements, and drops all events except `$pageview` and `$autocapture`.
+- HashRouter keeps the route in the URL hash. PostHog's `history_change` ignores the hash and its hash option would count every filter change, so the Shell sends `$pageview` when the route path changes. A redirect counts once.
+- `before_send` removes query strings and record IDs from every address, including link targets in clicked elements. Offer and company slugs are kept, so other text typed after `/oferty/` or `/firmy/` is sent. It also drops all events except `$pageview` and `$autocapture`.
 - Remote config is off, so PostHog project settings cannot enable other collection. Their Autocapture switch has no effect either; change it in code.
 - All events have `$pathname` `/`; the screen is in `$current_url`.
 
@@ -26,3 +26,11 @@ Windows 11, Node 26.15.1, 2026-12-21:
 - Test build with a fake token and a local stand-in for PostHog, in the desktop app browser: "Zobacz oferty" arrived as `$autocapture` with its text, and each screen change as `$pageview`. Search, application, CV tabs, profile, comparison, invitation dialog with a reason, recruiting note, stage change and reset dialog were exercised with marker texts. No marker, person name, record ID or query string appeared in the received events. Only the event endpoint was requested.
 - Build without a token: home and offers work, no external requests, no PostHog localStorage entries, no console messages.
 - Not checked: a real PostHog project, Netlify, CI, Playwright journeys (Chromium is not installed here), mobile layout, a separate review pass.
+
+## Review follow-up
+
+An independent review of PR #1 found no leak of candidate data. Fixed after it: the settings export click was collected through a temporary link outside the skipped container; the privacy page wrongly said that no form text is collected (published offer titles and company names can appear in clicks); redirects sent two pageviews; the home page had two addresses; browsers without `URL.canParse` sent nothing; `/app/oferty` and the link to the candidate's own application are now skipped.
+
+Added [browser tests](../../tests/e2e/analytics.spec.ts) that use a separate build with a fake token and intercept all PostHog requests. All three pass locally in Edge; the Edge processes hung on shutdown after the tests, so the full suite was left to CI (Chromium).
+
+Open for the owner: whether PostHog stores visitor IP addresses (project setting, not mentioned on the privacy page) and whether cookie consent is needed.

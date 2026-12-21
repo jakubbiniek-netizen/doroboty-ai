@@ -22,6 +22,13 @@ export function startAnalytics() {
   });
 }
 
+let lastPath: string | undefined;
+
+/** Called on each route change. A redirect changes the route twice but ends on one address. */
 export function capturePageview() {
-  if (posthog.__loaded) posthog.capture("$pageview");
+  if (!posthog.__loaded) return;
+  const path = window.location.hash.replace(/^#/, "").replace(/[?#].*$/, "") || "/";
+  if (path === lastPath) return;
+  lastPath = path;
+  posthog.capture("$pageview");
 }

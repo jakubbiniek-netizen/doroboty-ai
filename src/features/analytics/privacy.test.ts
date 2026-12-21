@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CaptureResult } from "posthog-js";
 import { isPrivateRoute, sanitizeEvent } from "./privacy";
 
@@ -9,9 +9,8 @@ const url = (route: string) =>
     .$current_url;
 
 describe("private routes", () => {
-  it.each(["/", "/oferty", "/oferty/ai-product-manager", "/app", "/app/oferty"])(
-    "collects clicks on %s",
-    (path) => expect(isPrivateRoute(path)).toBe(false),
+  it.each(["/", "/oferty", "/oferty/ai-product-manager", "/app"])("collects clicks on %s", (path) =>
+    expect(isPrivateRoute(path)).toBe(false),
   );
   it.each([
     "/aplikuj/ai-product-manager",
@@ -21,6 +20,7 @@ describe("private routes", () => {
     "/app/kandydaci",
     "/APP/Kandydaci/",
     "/app/kandydaci/1",
+    "/app/oferty",
     "/app/oferty/nowa",
     "/app/settings",
     "/app/nowy-ekran",
@@ -28,6 +28,22 @@ describe("private routes", () => {
 });
 
 describe("sanitizeEvent", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("reports the home page under one address", () => {
+    vi.stubGlobal("location", { origin: "https://x.test" });
+    expect(url("")).toBe("https://x.test/#/");
+    expect(url("#/")).toBe("https://x.test/#/");
+  });
+  it("masks the record ID of an offer created in the app", () => {
+    expect(url("#/oferty/oferta-0cea7fd5-1111-4222-8333-444455556666")).toBe(
+      "https://x.test/#/oferty/oferta-:id",
+    );
+  });
+  it("does not depend on newer browser functions and never sends an unreadable address", () => {
+    expect(
+      sanitizeEvent(event("$pageview", { $referrer: "https://[Anna" }))?.properties.$referrer,
+    ).toBe("");
+  });
   it("keeps public addresses without their query", () => {
     expect(url("#/")).toBe("https://x.test/#/");
     expect(url("#/oferty/ai-product-manager#role")).toBe(

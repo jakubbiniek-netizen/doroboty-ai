@@ -10,7 +10,6 @@ const publicRoutes = [
   "/metodologia",
   "/polityka-prywatnosci",
   "/app",
-  "/app/oferty",
   "/app/zapisane",
   "/app/case",
 ];
@@ -24,6 +23,7 @@ const privateRoutes = [
   "/app/aplikacje",
   "/app/aplikacje/:id",
   "/app/aplikacje/:id/wyslano",
+  "/app/oferty",
   "/app/oferty/:id",
   "/app/organizacja",
   "/app/kandydaci",
@@ -36,18 +36,28 @@ export function isPrivateRoute(pathname: string) {
   return !publicRoutes.some((route) => matchPath(route, pathname));
 }
 
+/** Offers created in the app have their record ID in the slug: oferta-<id>. */
+const uuid = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
+
 function safeRoute(route: string) {
   const pathname = route.replace(/[?#].*$/, "");
-  if (!isPrivateRoute(pathname)) return pathname;
+  if (!isPrivateRoute(pathname)) return pathname.replace(uuid, ":id");
   return privateRoutes.find((pattern) => matchPath(pattern, pathname)) ?? "/:nieznany";
 }
 
 /** Removes query strings (search text, filters, record IDs) and record IDs from hash routes. */
 function sanitizeString(value: string) {
-  if (/^https?:\/\//i.test(value) && URL.canParse(value)) {
-    const url = new URL(value);
-    const route = url.hash.startsWith("#/") ? `#${safeRoute(url.hash.slice(1))}` : "";
-    return `${url.origin}${url.pathname}${route}`;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      let route = "";
+      if (url.hash.startsWith("#/")) route = `#${safeRoute(url.hash.slice(1))}`;
+      // The site root and "#/" are the same home page; report one address for both.
+      else if (url.origin === globalThis.location?.origin) route = "#/";
+      return `${url.origin}${url.pathname}${route}`;
+    } catch {
+      return "";
+    }
   }
   // Link addresses inside Autocapture element descriptions, e.g. href="#/oferty?query=…".
   return value.replace(/#(\/[^\s"]*)/g, (_, route: string) => `#${safeRoute(route)}`);
